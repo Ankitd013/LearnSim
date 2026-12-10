@@ -1,0 +1,236 @@
+{
+  "browser": "Chrome/158.0.8127.90",
+  "scope": "Isolated local HTTP and demo/AI/publication fixtures; no live services",
+  "scans": [
+    {
+      "label": "Create · local draft · light",
+      "violations": [],
+      "passes": 28,
+      "incomplete": 1,
+      "manualReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            {
+              "target": [
+                "#btnToReview > span[aria-hidden=\"true\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Review · awaiting wording review",
+      "violations": [],
+      "passes": 30,
+      "incomplete": 0,
+      "manualReview": []
+    },
+    {
+      "label": "Login · enabled judge credentials",
+      "violations": [],
+      "passes": 18,
+      "incomplete": 0,
+      "manualReview": []
+    },
+    {
+      "label": "Login · 320px",
+      "violations": [],
+      "passes": 18,
+      "incomplete": 0,
+      "manualReview": []
+    },
+    {
+      "label": "Login · 390px",
+      "violations": [],
+      "passes": 18,
+      "incomplete": 0,
+      "manualReview": []
+    },
+    {
+      "label": "Login · 768px",
+      "violations": [],
+      "passes": 18,
+      "incomplete": 0,
+      "manualReview": []
+    },
+    {
+      "label": "Share · reviewed demo draft",
+      "violations": [],
+      "passes": 27,
+      "incomplete": 1,
+      "manualReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            {
+              "target": [
+                "div:nth-child(1) > .ready[aria-hidden=\"true\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+            },
+            {
+              "target": [
+                "div:nth-child(2) > .ready[aria-hidden=\"true\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+            },
+            {
+              "target": [
+                "div:nth-child(3) > .ready[aria-hidden=\"true\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Create · 320px",
+      "violations": [],
+      "passes": 28,
+      "incomplete": 1,
+      "manualReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            {
+              "target": [
+                "#btnToReview > span[aria-hidden=\"true\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Create · 390px",
+      "violations": [],
+      "passes": 28,
+      "incomplete": 1,
+      "manualReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            {
+              "target": [
+                "#btnToReview > span[aria-hidden=\"true\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Create · 768px",
+      "violations": [],
+      "passes": 28,
+      "incomplete": 1,
+      "manualReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            {
+              "target": [
+                "#btnToReview > span[aria-hidden=\"true\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Create · dark",
+      "violations": [],
+      "passes": 28,
+      "incomplete": 1,
+      "manualReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            {
+              "target": [
+                "#btnToReview > span[aria-hidden=\"true\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Review · dark",
+      "violations": [],
+      "passes": 30,
+      "incomplete": 1,
+      "manualReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            {
+              "target": [
+                "#btnToShare > span[aria-hidden=\"true\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Share · dark",
+      "violations": [],
+      "passes": 27,
+      "incomplete": 1,
+      "manualReview": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            {
+              "target": [
+                "div:nth-child(1) > .ready[aria-hidden=\"true\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+            },
+            {
+              "target": [
+                "div:nth-child(2) > .ready[aria-hidden=\"true\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+            },
+            {
+              "target": [
+                "div:nth-child(3) > .ready[aria-hidden=\"true\"]"
+              ],
+              "summary": "Fix any of the following:\n  Element content contains only non-text characters"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Reset confirmation",
+      "violations": [],
+      "passes": 13,
+      "incomplete": 0,
+      "manualReview": []
+    }
+  ],
+  "viewports": [
+    1440,
+    320,
+    390,
+    768
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "loginRequests": 2,
+  "generationRequests": 2,
+  "publicationRequests": 1,
+  "resetRequests": 1
+}

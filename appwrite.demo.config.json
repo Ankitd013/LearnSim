@@ -1,0 +1,85 @@
+{
+  "projectId": "learnsim-judge-demo",
+  "projectName": "LearnSim Judge Demo",
+  "endpoint": "https://api.clawiz.com/v1",
+  "functions": [
+    {
+      "$id": "verify-activity",
+      "name": "LearnSim checked lessons and isolated judge access",
+      "runtime": "node-22",
+      "path": "appwrite-functions/verify-activity",
+      "entrypoint": "src/main.js",
+      "execute": ["any"],
+      "enabled": true,
+      "logging": true,
+      "events": [],
+      "schedule": "",
+      "timeout": 75,
+      "commands": "npm ci --omit=dev",
+      "scopes": [
+        "users.read",
+        "users.write",
+        "tables.read",
+        "rows.read",
+        "rows.write"
+      ],
+      "buildSpecification": "s-2vcpu-2gb",
+      "runtimeSpecification": "s-2vcpu-2gb",
+      "deploymentRetention": 0
+    }
+  ],
+  "sites": [
+    {
+      "$id": "learnsim-app",
+      "name": "LearnSim Physics Lab",
+      "path": "client",
+      "framework": "other",
+      "logging": true,
+      "timeout": 30,
+      "buildRuntime": "node-22",
+      "adapter": "static",
+      "installCommand": "",
+      "buildCommand": "",
+      "outputDirectory": "./",
+      "fallbackFile": "index.html",
+      "installationId": "",
+      "providerRepositoryId": "",
+      "providerBranch": "",
+      "providerSilentMode": false,
+      "providerRootDirectory": "",
+      "startCommand": "",
+      "buildSpecification": "s-2vcpu-2gb",
+      "runtimeSpecification": "s-8vcpu-8gb",
+      "deploymentRetention": 0
+    }
+  ],
+  "tablesDB": [
+    {
+      "$id": "learnsim_demo",
+      "name": "Isolated Judge Demo",
+      "enabled": true
+    }
+  ],
+  "tables": [
+    {
+      "$id": "private_runtime",
+      "$permissions": [],
+      "databaseId": "learnsim_demo",
+      "name": "Private lesson runtime",
+      "enabled": true,
+      "rowSecurity": true,
+      "columns": [
+        {
+          "key": "payloadJson",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "size": 1000000,
+          "default": null,
+          "encrypt": false
+        }
+      ],
+      "indexes": []
+    }
+  ]
+}

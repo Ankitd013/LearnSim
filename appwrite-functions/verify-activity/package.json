@@ -1,0 +1,11 @@
+{
+  "name": "verify-activity",
+  "version": "3.1.0",
+  "description": "Checked LearnSim lessons, private classroom shares and isolated judge access.",
+  "main": "src/main.js",
+  "type": "module",
+  "dependencies": {
+    "node-appwrite": "^29.0.0",
+    "@google/genai": "^3.8.0"
+  }
+}

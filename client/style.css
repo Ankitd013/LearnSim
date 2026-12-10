@@ -1,0 +1,518 @@
+/* ==========================================================================
+   LEARNSIM — SCIENTIFIC NOTEBOOK DESIGN TOKENS
+   Shared primitives with native <dialog>,
+   cross-browser range sliders, color-scheme support, and measured color pairs. See the accessibility report for tested flows.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  --bg-primary: #f6f3ea;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #edece4;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f6f3ea;
+
+  --border-color: #d7d9cf;
+  --border-subtle: #e5e5dd;
+  --border-strong: #87958b;
+  --control-border: #7f8b80;
+
+  --text-primary: #1f3029;
+  --text-secondary: #354b3d;
+  --text-muted: #56645b;
+
+  --accent-cyan: #275d46;
+  --accent-hover: #1d4936;
+  --accent-surface: #e8efe7;
+
+  --success: #15803d;
+  --success-surface: #f0fdf4;
+  --success-border: #86efac;
+
+  --warning: #92400e;
+  --warning-surface: #fffbeb;
+  --warning-border: #fde68a;
+
+  --danger: #b91c1c;
+  --danger-surface: #fef2f2;
+  --danger-border: #fecaca;
+
+  --shadow-sm: 0 1px 2px 0 rgba(31, 48, 41, 0.05);
+  --shadow-md:
+    0 8px 20px -4px rgba(31, 48, 41, 0.1), 0 2px 6px -1px rgba(31, 48, 41, 0.05);
+  --modal-shadow:
+    0 20px 40px -10px rgba(31, 48, 41, 0.18), 0 0 0 1px rgba(31, 48, 41, 0.08);
+  --radius-control: 8px;
+  --radius-dialog: 14px;
+}
+
+html.light {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --bg-primary: #15231c;
+  --bg-secondary: #1c2b23;
+  --bg-tertiary: #28392f;
+  --bg-card: #1d2e24;
+  --bg-card-hover: #28392f;
+
+  --border-color: #3b5141;
+  --border-subtle: #314638;
+  --border-strong: #7f8b80;
+  --control-border: #87958b;
+
+  --text-primary: #edece4;
+  --text-secondary: #d5ddd2;
+  --text-muted: #a7b3ab;
+
+  --accent-cyan: #a7d7b6;
+  --accent-hover: #c4e8ca;
+  --accent-surface: rgba(167, 215, 182, 0.12);
+
+  --success: #86efac;
+  --success-surface: rgba(34, 197, 94, 0.14);
+  --success-border: rgba(34, 197, 94, 0.35);
+
+  --warning: #fcd34d;
+  --warning-surface: rgba(245, 158, 11, 0.14);
+  --warning-border: rgba(245, 158, 11, 0.35);
+
+  --danger: #fca5a5;
+  --danger-surface: rgba(239, 68, 68, 0.14);
+  --danger-border: rgba(239, 68, 68, 0.35);
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 20px -4px rgba(0, 0, 0, 0.55);
+  --modal-shadow:
+    0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Focus visibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="tab"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+/* Visually hidden utility (retains accessibility tree and skip-link reveal on focus) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 2000;
+  padding: 10px 16px;
+  border-radius: var(--radius-control);
+  background: var(--accent-cyan);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+}
+html.dark .skip-link:focus {
+  color: #15231c;
+}
+
+/* Startup Splash */
+.startup-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: var(--bg-primary);
+  padding: 24px;
+}
+.startup-splash[hidden] {
+  display: none;
+}
+.startup-content {
+  max-width: 420px;
+  text-align: center;
+}
+.startup-content img {
+  margin: 0 auto 14px;
+}
+
+/* Clickable Inline Variable Chips (Canvas-First Controls) */
+.param-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    transform 100ms ease;
+}
+
+.param-chip:hover:not(:disabled) {
+  border-color: var(--accent-cyan);
+  background: var(--accent-surface);
+}
+
+.param-chip[aria-expanded="true"] {
+  border-color: var(--accent-cyan);
+  background: var(--accent-surface);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent-cyan) 22%, transparent);
+}
+
+.param-chip.locked {
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: var(--bg-tertiary);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.param-chip .chip-value {
+  font-family: ui-monospace, monospace;
+  font-weight: 700;
+  color: var(--accent-cyan);
+}
+
+.param-chip.locked .chip-value {
+  color: var(--text-muted);
+}
+
+.compact-btn {
+  min-height: 44px;
+}
+
+/* Native Modal Dialog Styling & Scroll Containment */
+dialog.app-dialog {
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-dialog);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: var(--modal-shadow);
+  overflow: hidden;
+}
+
+dialog.app-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.app-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.app-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(31 48 41 / 60%);
+  backdrop-filter: blur(4px);
+}
+
+/* Confirm dialog */
+.action-confirm-dialog {
+  width: min(460px, calc(100vw - 24px));
+  padding: 24px;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--modal-shadow);
+}
+.action-confirm-dialog:modal {
+  overscroll-behavior: contain;
+}
+.action-confirm-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(31 48 41 / 55%);
+}
+.action-confirm-dialog h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+}
+.action-confirm-dialog p {
+  margin: 12px 0 20px;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+.action-confirm-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.action-confirm-buttons button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-control);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+#actionConfirmAccept {
+  background: var(--accent-cyan);
+  color: #ffffff;
+  border-color: var(--accent-cyan);
+}
+html.dark #actionConfirmAccept {
+  color: #15231c;
+}
+
+/* Difficulty & Status Chips */
+.chip-beginner {
+  background-color: var(--success-surface);
+  color: var(--success);
+  border: 1px solid var(--success-border);
+}
+.chip-intermediate {
+  background-color: var(--warning-surface);
+  color: var(--warning);
+  border: 1px solid var(--warning-border);
+}
+.chip-advanced {
+  background-color: var(--danger-surface);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+}
+
+/* Primary Action Buttons */
+.btn-primary {
+  background: var(--accent-cyan);
+  color: #ffffff;
+  border: 1px solid var(--accent-cyan);
+  font-weight: 600;
+  border-radius: var(--radius-control);
+  transition:
+    background-color 140ms ease,
+    opacity 140ms ease;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+html.dark .btn-primary {
+  color: #15231c;
+}
+
+.btn-secondary {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--control-border);
+  font-weight: 600;
+  border-radius: var(--radius-control);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--bg-tertiary);
+}
+
+/* Custom Scrollbars */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+@supports not (scrollbar-color: auto) {
+  .custom-scrollbar {
+    scrollbar-width: auto;
+  }
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 4px;
+  }
+}
+
+/* Semantic Data Table */
+.sim-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+.sim-table th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-color);
+  padding: 8px 12px;
+  text-align: left;
+  font-weight: 600;
+}
+.sim-table td {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.sim-table tr:nth-child(even) td {
+  background: color-mix(in oklab, var(--bg-tertiary) 45%, transparent);
+}
+
+/* Responsive Workspace & Mobile Drawer */
+@media (max-width: 1023px) {
+  #leftSidebar {
+    position: fixed;
+    top: 56px;
+    bottom: 0;
+    left: 0;
+    z-index: 45;
+    width: min(92vw, 340px);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 200ms ease,
+      visibility 200ms ease;
+    box-shadow: var(--shadow-md);
+  }
+  #leftSidebar.open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+}
+
+@media (max-width: 767px) {
+  button:not(.compact-btn),
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select {
+    min-height: 44px;
+  }
+  .mobile-touch-btn {
+    min-width: 44px;
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 390px) {
+  #appHeader {
+    padding-inline: 8px;
+  }
+  #brandLogo span {
+    font-size: 14px;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Forced Colors / High Contrast Mode */
+@media (forced-colors: active) {
+  .btn-primary,
+  .btn-secondary,
+  dialog.app-dialog,
+  .sim-panel {
+    border: 1px solid ButtonBorder;
+  }
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* Native controls keep the same readable font as their surrounding text. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+input,
+select,
+textarea {
+  accent-color: var(--accent-cyan);
+}
+button,
+input,
+select,
+textarea,
+a {
+  scroll-margin-block: 24px;
+}
+[hidden] {
+  display: none !important;
+}

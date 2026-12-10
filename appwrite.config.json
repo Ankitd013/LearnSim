@@ -1,0 +1,260 @@
+{
+  "projectId": "learnsim",
+  "projectName": "LearnSim",
+  "endpoint": "https://api.clawiz.com/v1",
+  "functions": [
+    {
+      "$id": "verify-activity",
+      "name": "LearnSim checked lessons and isolated judge access",
+      "runtime": "node-22",
+      "path": "appwrite-functions/verify-activity",
+      "entrypoint": "src/main.js",
+      "execute": ["any"],
+      "enabled": true,
+      "logging": true,
+      "events": [],
+      "schedule": "",
+      "timeout": 75,
+      "commands": "npm ci --omit=dev",
+      "scopes": [
+        "users.read",
+        "users.write",
+        "tables.read",
+        "rows.read",
+        "rows.write"
+      ],
+      "buildSpecification": "s-2vcpu-2gb",
+      "runtimeSpecification": "s-2vcpu-2gb",
+      "deploymentRetention": 0
+    }
+  ],
+  "sites": [
+    {
+      "$id": "learnsim-app",
+      "name": "LearnSim Physics Lab",
+      "path": "client",
+      "framework": "other",
+      "logging": true,
+      "timeout": 30,
+      "buildRuntime": "node-22",
+      "adapter": "static",
+      "installCommand": "",
+      "buildCommand": "",
+      "outputDirectory": "./",
+      "fallbackFile": "index.html",
+      "installationId": "",
+      "providerRepositoryId": "",
+      "providerBranch": "",
+      "providerSilentMode": false,
+      "providerRootDirectory": "",
+      "startCommand": "",
+      "buildSpecification": "s-2vcpu-2gb",
+      "runtimeSpecification": "s-8vcpu-8gb",
+      "deploymentRetention": 0
+    }
+  ],
+  "tablesDB": [
+    {
+      "$id": "learnsim_db",
+      "name": "LearnSim Database",
+      "enabled": true
+    }
+  ],
+  "tables": [
+    {
+      "$id": "user_progress",
+      "$permissions": ["create(\"users\")"],
+      "databaseId": "learnsim_db",
+      "name": "User Progress",
+      "enabled": true,
+      "rowSecurity": true,
+      "columns": [
+        {
+          "key": "userId",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "size": 64,
+          "default": null,
+          "encrypt": false
+        },
+        {
+          "key": "email",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "size": 255,
+          "default": null,
+          "encrypt": false
+        },
+        {
+          "key": "displayName",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "size": 120,
+          "default": null,
+          "encrypt": false
+        },
+        {
+          "key": "progressJson",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "size": 65000,
+          "default": null,
+          "encrypt": false
+        },
+        {
+          "key": "preferencesJson",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "size": 4000,
+          "default": null,
+          "encrypt": false
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "$id": "classroom_activities",
+      "$permissions": [],
+      "databaseId": "learnsim_db",
+      "name": "Classroom Activities & Snapshots",
+      "enabled": true,
+      "rowSecurity": true,
+      "columns": [
+        {
+          "key": "shareId",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "size": 64,
+          "default": null,
+          "encrypt": false
+        },
+        {
+          "key": "kind",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "size": 24,
+          "default": null,
+          "encrypt": false
+        },
+        {
+          "key": "conceptId",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "size": 32,
+          "default": null,
+          "encrypt": false
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "size": 120,
+          "default": null,
+          "encrypt": false
+        },
+        {
+          "key": "payloadJson",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "size": 32000,
+          "default": null,
+          "encrypt": false
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "$id": "verification_logs",
+      "$permissions": [],
+      "databaseId": "learnsim_db",
+      "name": "Verification Audit Logs",
+      "enabled": true,
+      "rowSecurity": false,
+      "columns": [
+        {
+          "key": "tenantId",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "size": 64,
+          "default": null,
+          "encrypt": false
+        },
+        {
+          "key": "type",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "size": 24,
+          "default": null,
+          "encrypt": false
+        },
+        {
+          "key": "conceptId",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "size": 32,
+          "default": null,
+          "encrypt": false
+        },
+        {
+          "key": "questionId",
+          "type": "string",
+          "required": false,
+          "array": false,
+          "size": 32,
+          "default": null,
+          "encrypt": false
+        },
+        {
+          "key": "correct",
+          "type": "boolean",
+          "required": true,
+          "array": false,
+          "default": null
+        },
+        {
+          "key": "verifiedAt",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "size": 40,
+          "default": null,
+          "encrypt": false
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "$id": "private_runtime",
+      "$permissions": [],
+      "databaseId": "learnsim_db",
+      "name": "Private lesson runtime",
+      "enabled": true,
+      "rowSecurity": true,
+      "columns": [
+        {
+          "key": "payloadJson",
+          "type": "string",
+          "required": true,
+          "array": false,
+          "size": 1000000,
+          "default": null,
+          "encrypt": false
+        }
+      ],
+      "indexes": []
+    }
+  ]
+}

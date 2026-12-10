@@ -1,0 +1,17 @@
+{
+  "generatedAt": "2026-12-10T07:54:05.212Z",
+  "browser": "Chrome/158.0.8127.90",
+  "status": "passed",
+  "scope": "Actual isolated Express server, temporary FileStateStore and Chromium UI. No HTTP fixtures, live AI or Appwrite; expiry alone is arranged in the temporary store.",
+  "groupsPassed": 8,
+  "checks": [
+    "Real judge widget and HttpOnly-session login create separate browser workspaces; manual authoring is available without AI",
+    "Default Energy witness matches an independent 85.953625 m reference; an incorrect witness blocks local and real-server publication checks",
+    "Substantive editing invalidates approval; renewed approval and private save reach the real backend and remain invisible to another judge",
+    "Teacher publication creates a real local unlisted share; anonymous JSON omits private request/review/witness/answer data and retains usable student rules",
+    "An anonymous learner follows the real share page, keeps locked truck givens, records a prediction and one completed 85.953625 m stopping trial, and restores success on reload",
+    "A second judge saves and resets through the UI without deleting the first judge's private draft or published student link",
+    "Unknown and actually expired local shares return 404 and render an accessible route back to the physics lab",
+    "The integrated journey completes without uncaught browser errors or external-origin requests"
+  ]
+}

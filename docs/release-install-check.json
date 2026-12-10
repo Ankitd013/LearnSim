@@ -1,0 +1,25 @@
+{
+  "generatedAt": "2026-12-09T19:48:56.932888+00:00",
+  "release": "3.1.0",
+  "status": "passed",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "architecture": "x64"
+  },
+  "checks": [
+    "Release archive extracted into a fresh directory",
+    "Root npm ci completed: 207 packages",
+    "Function npm ci --omit=dev completed: 43 packages",
+    "Fresh install: 136 tests passed; 0 failed; 0 skipped",
+    "Fresh install: 28 shared Function modules match; 88 source files parse; 3 HTML pages pass asset/ID checks",
+    "Fresh install:CSS build completed; byte-identical to bundled CSS",
+    "Actual local demo launcher serves version 3.1.0 and exposes 12 models plus 3 featured lessons",
+    "Actual judge login succeeds with HttpOnly local cookie and AI disabled",
+    "Launcher overrides inherited production host/origin/cookie settings for loopback demo"
+  ],
+  "liveServicesUsed": false,
+  "browserScope": "Main source browser suites passed separately. Clean-install check ran unit/integration/build/launcher checks, without a second full browser pass.",
+  "codeDriftSinceCleanArchive": [],
+  "notes": "Final archive documentation and release evidence are finalized after these checks. Source code, lockfiles and bundled CSS are the tested bytes. Dependency installation used the registry; no live Appwrite or AI service was called."
+}

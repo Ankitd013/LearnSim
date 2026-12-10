@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="LearnSim">
+  <rect width="32" height="32" rx="7" fill="#4f46e5"/>
+  <!-- Stylized parabolic trajectory arc & pendulum node -->
+  <path d="M6 23 Q15 6 26 20" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="15.5" cy="13.2" r="2.6" fill="#a5b4fc"/>
+  <circle cx="26" cy="20" r="2.3" fill="#ffffff"/>
+</svg>

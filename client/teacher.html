@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="en" class="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Create, check and share lessons with twelve physics models, explicit limits and reviewed numerical references."
+    />
+    <title>Teacher studio · LearnSim Physics</title>
+    <link rel="icon" type="image/svg+xml" href="assets/learnsim-mark.svg" />
+    <script src="startup.js"></script>
+    <script src="/backend-config.js?v=3.1.3"></script>
+    <script src="workspace-auth.js"></script>
+    <script src="workspace-transport.js"></script>
+    <script src="workspace-utils.js"></script>
+    <script src="vendor/lucide/lucide.min.js"></script>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="teacher-studio.css?v=3.1.3" />
+  </head>
+  <body class="studio">
+    <a href="#teacherMain" class="studio-skip">Skip to lesson editor</a>
+    <div id="startupSplash" class="studio-startup">
+      <span class="studio-mark studio-startup-mark" aria-hidden="true">L.</span>
+      <p id="startupStatus" role="status">Opening your draft workspace…</p>
+    </div>
+    <header class="studio-header">
+      <a href="index.html" class="studio-brand">
+        <span class="studio-mark" aria-hidden="true">L.</span>
+        <span>LearnSim</span>
+      </a>
+      <nav class="studio-route" aria-label="Workspace">
+        <a href="index.html">Student labs</a>
+        <a href="teacher.html" aria-current="page">Teacher studio</a>
+      </nav>
+      <div class="studio-account">
+        <span id="teacherStatusBadge" class="studio-status"
+          >Draft workspace</span
+        >
+        <button
+          id="btnTeacherSignIn"
+          type="button"
+          class="studio-button studio-small"
+        >
+          Sign in
+        </button>
+        <button
+          id="btnTeacherLogout"
+          type="button"
+          class="studio-button studio-small"
+          hidden
+        >
+          Sign out
+        </button>
+        <button
+          id="btnToggleTheme"
+          type="button"
+          class="studio-icon-button"
+          aria-label="Switch colour theme"
+          title="Switch colour theme"
+        >
+          <i data-lucide="sun-moon" aria-hidden="true"> </i>
+        </button>
+      </div>
+    </header>
+    <main id="teacherMain" class="studio-main">
+      <section class="studio-heading" aria-labelledby="studioHeading">
+        <div>
+          <p class="studio-eyebrow">LearnSim / Physics library</p>
+          <h1 id="studioHeading">Create a physics lesson.</h1>
+          <p class="studio-intro">
+            One question, a model you can inspect, and room for students to
+            investigate.
+          </p>
+        </div>
+        <div class="studio-file-tools">
+          <span id="draftSaveStatus" class="studio-muted" role="status"
+            >Saved on this device</span
+          >
+          <button
+            id="btnSaveWorkspaceDraft"
+            type="button"
+            class="studio-text-button"
+            hidden
+          >
+            Save to workspace
+          </button>
+          <button id="btnImportDraft" type="button" class="studio-text-button">
+            Import draft
+          </button>
+          <input
+            id="importDraftFile"
+            type="file"
+            accept="application/json,.json"
+            hidden
+          />
+          <button id="btnExportDraft" type="button" class="studio-text-button">
+            Export draft
+          </button>
+        </div>
+      </section>
+      <section
+        id="demoWorkspaceBanner"
+        class="studio-demo-banner"
+        aria-labelledby="demoWorkspaceHeading"
+        hidden
+      >
+        <div>
+          <h2 id="demoWorkspaceHeading">Your judge workspace</h2>
+          <p id="demoWorkspaceDescription">
+            This run is isolated from other judges and production classes.
+          </p>
+          <p id="demoQuotaStatus" class="studio-help"></p>
+        </div>
+        <button id="btnResetDemoRun" type="button" class="studio-text-button">
+          Reset my demo
+        </button>
+      </section>
+      <nav class="studio-steps" aria-label="Lesson creation steps">
+        <button type="button" data-stage="create" aria-current="step">
+          <span class="studio-step-number">1</span>
+          <span>Create <small>Choose the model and question</small> </span>
+        </button>
+        <button type="button" data-stage="review">
+          <span class="studio-step-number">2</span>
+          <span>Review <small>Check the maths and meaning</small> </span>
+          <span id="reviewStepDot" class="studio-step-dot" hidden> </span>
+        </button>
+        <button type="button" data-stage="share">
+          <span class="studio-step-number">3</span>
+          <span>Share <small>Give students a focused activity</small> </span>
+        </button>
+      </nav>
+      <a class="studio-preview-jump" href="#studentPreviewPanel"
+        >Jump to student preview ↓</a
+      >
+      <div id="studioNotice" class="studio-notice" role="status" hidden></div>
+      <section id="teacherWorkspaceSection" class="studio-workspace">
+        <div class="studio-editor">
+          <section
+            id="stage-create"
+            class="studio-stage"
+            aria-labelledby="createHeading"
+          >
+            <div class="studio-card">
+              <div class="studio-card-heading">
+                <div>
+                  <h2 id="createHeading">Choose an investigation</h2>
+                </div>
+                <span id="modelCount" class="studio-count"> </span>
+              </div>
+              <div
+                class="studio-segment"
+                role="group"
+                aria-label="Create a lesson"
+              >
+                <button id="modeManual" type="button" aria-pressed="true">
+                  Build manually
+                </button>
+                <button id="modeAi" type="button" aria-pressed="false">
+                  Describe with AI
+                </button>
+              </div>
+              <div id="manualCreatePanel">
+                <label class="studio-field">
+                  <span>Physics model</span>
+                  <select id="teacherModelSelect"></select>
+                </label>
+                <div
+                  id="selectedModelSummary"
+                  class="studio-model-summary"
+                ></div>
+                <details id="teacherExamples" class="studio-details">
+                  <summary>
+                    Start from a checked example<span
+                      >Nine editable activities</span
+                    >
+                  </summary>
+                  <div class="studio-details-body">
+                    <label class="studio-field">
+                      <span>Example activity</span>
+                      <select id="teacherExampleSelect"></select>
+                    </label>
+                    <button
+                      id="btnLoadTeacherExample"
+                      type="button"
+                      class="studio-button"
+                    >
+                      Use this example
+                    </button>
+                    <p class="studio-help">
+                      Each example includes a checked reference setup. Review
+                      its wording and suitability before sharing.
+                    </p>
+                  </div>
+                </details>
+                <details id="modelCatalogue" class="studio-details">
+                  <summary>
+                    What these models can represent
+                    <span>Twelve labs, with explicit limits</span>
+                  </summary>
+                  <div class="studio-details-body">
+                    <label class="studio-field">
+                      <span class="studio-sr-only">Search physics topics</span>
+                      <input
+                        id="modelSearch"
+                        type="search"
+                        placeholder="Search heating, circuits, momentum…"
+                      />
+                    </label>
+                    <div id="modelCatalogueList" class="studio-catalogue"></div>
+                    <p class="studio-help">
+                      The library includes twelve physics models. The three
+                      guided investigations remain the recommended starting
+                      path. Each model has explicit limits; topics such as AC
+                      circuits, phase changes and quantum physics have no
+                      simulation in this version.
+                    </p>
+                  </div>
+                </details>
+              </div>
+              <div id="aiCreatePanel" hidden>
+                <label class="studio-field">
+                  <span>Describe the problem</span>
+                  <textarea
+                    id="teacherLessonPrompt"
+                    rows="4"
+                    maxlength="3000"
+                    placeholder="A 10,000 kg truck enters an uphill escape ramp at 25 m/s. Students should find an angle and friction coefficient that stop it within 100 m."
+                  ></textarea>
+                </label>
+                <div class="studio-examples">
+                  <span>Try:</span>
+                  <button
+                    type="button"
+                    data-sample-prompt="A 10000 kg truck enters an uphill escape ramp at 25 m/s. Find a ramp angle and coefficient of friction that stop it within 100 m. Show kinetic, gravitational potential and thermal energy."
+                  >
+                    Escape ramp
+                  </button>
+                  <button
+                    type="button"
+                    data-sample-prompt="A projectile is launched from ground level at 20 m/s with no air resistance and gravity 9.81 m/s squared. Let students change the angle to reach a ground target 35 m away."
+                  >
+                    Projectile target
+                  </button>
+                  <button
+                    type="button"
+                    data-sample-prompt="A 1 kg mass oscillates on an ideal horizontal spring with amplitude 0.3 m. Find a spring constant that gives a 2 second period. No damping or driving force."
+                  >
+                    Spring rhythm
+                  </button>
+                </div>
+                <label class="studio-field">
+                  <span>Model selection</span>
+                  <select id="teacherConceptOverride">
+                    <option value="auto">Detect from my description</option>
+                  </select>
+                </label>
+                <button
+                  id="btnGenerateWithGemini"
+                  type="button"
+                  class="studio-button studio-primary studio-full"
+                >
+                  <span id="btnGeminiLabel">Create AI draft</span>
+                </button>
+                <p id="aiAvailabilityHelp" class="studio-help">
+                  AI uses the twelve supported models and every draft needs
+                  review. Manual editing works without an AI connection.
+                </p>
+                <div
+                  id="aiGeneratorStatus"
+                  class="studio-ai-status"
+                  role="status"
+                  hidden
+                ></div>
+                <div
+                  id="aiGenerationError"
+                  class="studio-error"
+                  role="alert"
+                  hidden
+                ></div>
+              </div>
+              <label class="studio-field studio-level">
+                <span>Student level</span>
+                <select id="teacherGradeLevel">
+                  <option>Middle School</option>
+                  <option value="High School" selected>
+                    High School Physics
+                  </option>
+                  <option>Introductory College Physics</option>
+                </select>
+                <small
+                  >AI uses this for teaching language. The model's physical
+                  limits still apply.</small
+                >
+              </label>
+            </div>
+            <div class="studio-card">
+              <div class="studio-card-heading">
+                <div>
+                  <h2>Write the question</h2>
+                </div>
+                <span id="draftSource" class="studio-tag">Model template</span>
+              </div>
+              <label class="studio-field">
+                <span>Lesson title</span>
+                <input
+                  id="genTitleInput"
+                  type="text"
+                  maxlength="120"
+                  required
+                />
+              </label>
+              <label class="studio-field">
+                <span>Question or task</span>
+                <textarea
+                  id="genGoalInput"
+                  rows="3"
+                  maxlength="2000"
+                  required
+                ></textarea>
+                <small
+                  >Include the givens, units, and what students should
+                  find.</small
+                >
+              </label>
+              <details class="studio-details">
+                <summary>
+                  Prediction, hint and guided steps
+                  <span>Optional support</span>
+                </summary>
+                <div class="studio-details-body">
+                  <label class="studio-field">
+                    <span>Ask students to predict</span>
+                    <textarea
+                      id="genPredictInput"
+                      rows="2"
+                      maxlength="500"
+                    ></textarea>
+                  </label>
+                  <label class="studio-field">
+                    <span>Hint</span>
+                    <textarea
+                      id="genHintInput"
+                      rows="2"
+                      maxlength="500"
+                    ></textarea>
+                  </label>
+                  <div id="guidedStepEditor"></div>
+                </div>
+              </details>
+            </div>
+            <div class="studio-card">
+              <div class="studio-card-heading">
+                <div>
+                  <h2>Set the givens and controls</h2>
+                </div>
+              </div>
+              <p class="studio-help">
+                Choose what students can investigate. Given quantities stay
+                visible and fixed; hidden quantities also stay fixed.
+              </p>
+              <div class="studio-param-header" aria-hidden="true">
+                <span>Quantity</span>
+                <span>Starting value</span>
+                <span>Student control</span>
+              </div>
+              <div id="genControlsMatrix" class="studio-parameters"></div>
+              <div class="studio-actions">
+                <button
+                  id="btnToReview"
+                  type="button"
+                  class="studio-button studio-primary"
+                >
+                  Review lesson <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+          </section>
+          <section
+            id="stage-review"
+            class="studio-stage"
+            aria-labelledby="reviewHeading"
+            hidden
+          >
+            <div class="studio-card">
+              <div class="studio-card-heading">
+                <div>
+                  <h2 id="reviewHeading">Check the calculation and meaning</h2>
+                </div>
+                <button
+                  id="btnValidateDraft"
+                  type="button"
+                  class="studio-button studio-small"
+                >
+                  Check again
+                </button>
+              </div>
+              <div
+                id="verificationSummary"
+                class="studio-verification"
+                role="status"
+              ></div>
+              <p class="studio-help">
+                The model checks inputs, units, reference solutions and
+                numerical claims. Review the wording and learning goal yourself;
+                a numerical pass is not a guarantee about every sentence.
+              </p>
+              <details
+                id="originalRequestContext"
+                class="studio-details"
+                hidden
+              >
+                <summary>
+                  Original AI request
+                  <span>What this draft is checked against</span>
+                </summary>
+                <div class="studio-details-body">
+                  <p
+                    id="originalRequestText"
+                    class="studio-original-request"
+                  ></p>
+                  <p class="studio-help">
+                    The checker compares recognised quantities and supported
+                    conditions with this request. You still need to review its
+                    full meaning. If you intend to create a different problem,
+                    remove <code>sourceRequest</code> in the advanced draft
+                    editor and review the replacement lesson.
+                  </p>
+                </div>
+              </details>
+              <div id="validationIssues" class="studio-issues"></div>
+              <details class="studio-details">
+                <summary>
+                  Calculation evidence <span>Results and solution checks</span>
+                </summary>
+                <div id="validationEvidence" class="studio-details-body"></div>
+              </details>
+            </div>
+            <div class="studio-card">
+              <div class="studio-card-heading">
+                <div>
+                  <h2>Know the model limits</h2>
+                </div>
+              </div>
+              <div id="modelAssumptions"></div>
+              <details class="studio-details">
+                <summary>
+                  Lesson assumptions <span>Edit for this activity</span>
+                </summary>
+                <div class="studio-details-body">
+                  <label class="studio-field">
+                    <span>One assumption per line</span>
+                    <textarea id="genAssumptionsInput" rows="4"></textarea>
+                  </label>
+                </div>
+              </details>
+            </div>
+            <div class="studio-card">
+              <div class="studio-card-heading">
+                <div>
+                  <h2>
+                    Exercises
+                    <span id="genExCount" class="studio-muted"> </span>
+                  </h2>
+                </div>
+                <button
+                  id="btnAddTeacherExercise"
+                  type="button"
+                  class="studio-button studio-small"
+                >
+                  + Add exercise
+                </button>
+              </div>
+              <p class="studio-help">
+                Match each task to a measurable result. Give the checker a
+                solution setup to prove the target can be reached.
+              </p>
+              <div id="genExercisesManager" class="studio-exercises"></div>
+            </div>
+            <div class="studio-card studio-approval-card">
+              <h2>Review the wording</h2>
+              <label class="studio-check">
+                <input id="teacherReviewApproval" type="checkbox" />
+                <span
+                  >I reviewed the question, givens, instructions and model
+                  limits. The numerical target matches what I am asking students
+                  to learn.</span
+                >
+              </label>
+              <label class="studio-field">
+                <span
+                  >Review note <span class="studio-muted">(optional)</span>
+                </span>
+                <textarea
+                  id="teacherReviewNotes"
+                  rows="2"
+                  maxlength="1000"
+                  placeholder="For example: Use with students who already know conservation of energy."
+                ></textarea>
+              </label>
+              <p id="approvalState" class="studio-help"></p>
+              <div class="studio-actions">
+                <button
+                  type="button"
+                  data-go-stage="create"
+                  class="studio-button"
+                >
+                  Back to edit
+                </button>
+                <button
+                  id="btnToShare"
+                  type="button"
+                  class="studio-button studio-primary"
+                >
+                  Continue to share <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+            <details class="studio-card studio-details">
+              <summary>
+                Advanced draft editor
+                <span>Inspect or repair the full structure</span>
+              </summary>
+              <div class="studio-details-body">
+                <p class="studio-help">
+                  This is the editable lesson data. Applying changes clears
+                  approval and runs the checks again.
+                </p>
+                <label class="studio-field">
+                  <span class="studio-sr-only">Lesson JSON</span>
+                  <textarea
+                    id="draftJsonEditor"
+                    rows="15"
+                    spellcheck="false"
+                    class="studio-code"
+                  ></textarea>
+                </label>
+                <div
+                  id="draftJsonError"
+                  class="studio-error"
+                  role="alert"
+                  hidden
+                ></div>
+                <button
+                  id="btnApplyDraftJson"
+                  type="button"
+                  class="studio-button"
+                >
+                  Apply and check draft
+                </button>
+              </div>
+            </details>
+          </section>
+          <section
+            id="stage-share"
+            class="studio-stage"
+            aria-labelledby="shareHeading"
+            hidden
+          >
+            <div class="studio-card studio-share-card">
+              <h2 id="shareHeading">Share the investigation</h2>
+              <p class="studio-intro">
+                Students get the experiment, your question, and just the
+                controls they need.
+              </p>
+              <div id="shareReadiness" class="studio-readiness"></div>
+              <button
+                id="btnPublishTeacherActivity"
+                type="button"
+                class="studio-button studio-primary studio-full"
+              >
+                Publish lesson
+              </button>
+              <p id="publishHelp" class="studio-help"></p>
+              <div
+                id="publishError"
+                class="studio-error"
+                role="alert"
+                hidden
+              ></div>
+              <div id="teacherPublishOutput" hidden>
+                <label class="studio-field">
+                  <span>Student link</span>
+                  <input id="teacherShareUrlInput" type="url" readonly />
+                </label>
+                <div class="studio-actions">
+                  <button
+                    id="btnCopyTeacherShare"
+                    type="button"
+                    class="studio-button"
+                  >
+                    Copy link
+                  </button>
+                  <a
+                    id="teacherLaunchStudentLink"
+                    href="index.html"
+                    class="studio-button studio-primary"
+                    target="_blank"
+                    rel="noopener"
+                    >Open student activity</a
+                  >
+                </div>
+              </div>
+              <div class="studio-actions">
+                <button
+                  type="button"
+                  data-go-stage="review"
+                  class="studio-text-button"
+                >
+                  ← Back to review
+                </button>
+                <button
+                  id="btnExportDraftShare"
+                  type="button"
+                  class="studio-text-button"
+                >
+                  Download lesson JSON
+                </button>
+              </div>
+            </div>
+            <details id="classroomDashboard" class="studio-card studio-details">
+              <summary>
+                Published activities <span>Your classroom history</span>
+              </summary>
+              <div class="studio-details-body">
+                <button
+                  id="btnRefreshTeacherDash"
+                  type="button"
+                  class="studio-button studio-small"
+                >
+                  Refresh
+                </button>
+                <div id="teacherDashActivities" class="studio-dashboard">
+                  <p class="studio-muted">
+                    Sign in to see your classroom activities.
+                  </p>
+                </div>
+              </div>
+            </details>
+          </section>
+        </div>
+        <aside
+          id="studentPreviewPanel"
+          class="studio-preview-column"
+          aria-label="Student preview"
+        >
+          <div class="studio-preview-card">
+            <div class="studio-preview-top">
+              <h2>Student preview</h2>
+              <span id="previewUISpecBadge" class="studio-muted"> </span>
+            </div>
+            <div class="studio-preview-heading">
+              <h3 id="previewTitle">Your lesson</h3>
+              <p id="previewGoal"></p>
+            </div>
+            <div class="studio-canvas-wrap">
+              <canvas
+                id="previewCanvas"
+                width="740"
+                height="400"
+                role="img"
+                aria-label="Physics preview. Current numerical readings and a time control follow the diagram."
+              >
+              </canvas>
+              <div
+                id="previewUnavailable"
+                class="studio-preview-unavailable"
+                role="status"
+                hidden
+              ></div>
+            </div>
+            <div class="studio-playback">
+              <button
+                id="btnPreviewRun"
+                type="button"
+                class="studio-button studio-primary"
+              >
+                Run preview
+              </button>
+              <button
+                id="btnPreviewRestart"
+                type="button"
+                class="studio-text-button"
+              >
+                Restart
+              </button>
+              <span id="previewPhase">Ready</span>
+              <output id="previewClock">t = 0 s</output>
+            </div>
+            <div class="studio-timeline">
+              <label for="previewTimeline">Inspect a moment</label>
+              <input
+                id="previewTimeline"
+                type="range"
+                min="0"
+                max="1"
+                step="any"
+                value="0"
+              />
+              <p id="previewPlaybackNote" class="studio-help">
+                The diagram and current readings show the same instant.
+              </p>
+            </div>
+            <section
+              class="studio-reading-section"
+              aria-labelledby="previewNowHeading"
+            >
+              <h3 id="previewNowHeading">Now</h3>
+              <dl id="previewNowReadings" class="studio-metrics"></dl>
+            </section>
+            <details class="studio-preview-details" open>
+              <summary>Try the student controls</summary>
+              <div
+                id="previewChipsContainer"
+                class="studio-preview-controls"
+              ></div>
+              <p
+                id="previewParamError"
+                class="studio-error"
+                role="alert"
+                hidden
+              ></p>
+              <button
+                id="btnPreviewReset"
+                type="button"
+                class="studio-text-button"
+              >
+                Restore lesson values
+              </button>
+            </details>
+            <section
+              class="studio-reading-section studio-outcomes"
+              aria-labelledby="previewOutcomeHeading"
+            >
+              <h3 id="previewOutcomeHeading">Calculated outcome</h3>
+              <p class="studio-help">
+                Whole-run results, separate from the instant shown above.
+              </p>
+              <dl id="previewTelemetryRow" class="studio-metrics"></dl>
+            </section>
+            <details class="studio-preview-details">
+              <summary>Predicted exercise results</summary>
+              <div id="previewExercisesList"></div>
+            </details>
+            <p class="studio-preview-note">
+              Testing these controls does not change the lesson's starting
+              values.
+            </p>
+            <div class="studio-full-preview">
+              <button
+                id="btnOpenStudentPreview"
+                type="button"
+                class="studio-button"
+              >
+                Open full student preview <span aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+          <p id="previewModelNote" class="studio-trust-note">
+            Physics is calculated by the model. Teaching decisions stay with
+            you.
+          </p>
+        </aside>
+      </section>
+      <footer class="studio-footer">
+        <span>Physics / Teacher studio</span>
+        <a href="index.html">Back to student lab →</a>
+      </footer>
+    </main>
+    <dialog
+      id="teacherLoginDialog"
+      class="studio-dialog"
+      aria-labelledby="loginHeading"
+    >
+      <form method="dialog" class="studio-dialog-close">
+        <button
+          type="submit"
+          class="studio-icon-button"
+          aria-label="Close sign in"
+        >
+          ×
+        </button>
+      </form>
+      <h2 id="loginHeading">Your teaching workspace</h2>
+      <p class="studio-help">
+        Build and check a draft without signing in. Sign in when you want to
+        save privately or publish a lesson.
+      </p>
+      <section
+        id="judgeAccessPanel"
+        class="studio-judge-access"
+        aria-labelledby="judgeAccessHeading"
+        hidden
+      >
+        <h3 id="judgeAccessHeading">Judge demo</h3>
+        <p>
+          Try the teacher workflow in an isolated run. This does not access
+          production classes.
+        </p>
+        <dl class="studio-demo-credentials">
+          <div>
+            <dt>Username</dt>
+            <dd id="demoUsername"></dd>
+          </div>
+          <div>
+            <dt>Password</dt>
+            <dd id="demoPassword"></dd>
+          </div>
+        </dl>
+        <div class="studio-actions">
+          <button
+            id="btnCopyDemoCredentials"
+            type="button"
+            class="studio-button"
+          >
+            Copy details
+          </button>
+          <button
+            id="btnUseDemoAccount"
+            type="button"
+            class="studio-button studio-primary"
+          >
+            Use demo account
+          </button>
+        </div>
+        <p id="demoLoginStatus" class="studio-help" role="status"></p>
+        <p id="demoLoginError" class="studio-error" role="alert" hidden></p>
+      </section>
+      <details id="teacherAccountDetails" class="studio-details" open>
+        <summary>Use your teacher account</summary>
+        <section
+          id="teacherAccountHint"
+          class="studio-judge-access"
+          aria-labelledby="teacherAccountHintHeading"
+        >
+          <h3 id="teacherAccountHintHeading">Teacher credentials</h3>
+          <dl class="studio-demo-credentials">
+            <div>
+              <dt>Username</dt>
+              <dd id="teacherAccountHintUser">teacher</dd>
+            </div>
+            <div>
+              <dt>Password</dt>
+              <dd id="teacherAccountHintPass">learnsim</dd>
+            </div>
+          </dl>
+        </section>
+        <form id="formTeacherPageAuth">
+          <label class="studio-field">
+            <span>Username or email</span>
+            <input
+              id="teacherPageUser"
+              name="username"
+              type="text"
+              value="teacher"
+              required
+              autocomplete="username"
+            />
+          </label>
+          <div class="studio-field">
+            <label for="teacherPagePass">Password</label>
+            <div class="studio-password-row">
+              <input
+                id="teacherPagePass"
+                name="password"
+                type="text"
+                value="learnsim"
+                required
+                autocomplete="current-password"
+              />
+              <button
+                id="btnToggleTeacherPass"
+                type="button"
+                class="studio-button studio-small"
+                aria-pressed="true"
+                aria-controls="teacherPagePass"
+              >
+                Hide
+              </button>
+            </div>
+          </div>
+          <p
+            id="teacherPageAuthErr"
+            class="studio-error"
+            role="alert"
+            hidden
+          ></p>
+          <button
+            id="btnTeacherPageSignIn"
+            type="submit"
+            class="studio-button studio-primary studio-full"
+          >
+            Sign in
+          </button>
+        </form>
+      </details>
+    </dialog>
+    <dialog
+      id="resetDemoDialog"
+      class="studio-dialog"
+      aria-labelledby="resetDemoHeading"
+    >
+      <h2 id="resetDemoHeading">Reset your demo run?</h2>
+      <p>
+        Your saved demo drafts and student links will be removed. Other runs are
+        unaffected. Resetting does not restore the AI allowance.
+      </p>
+      <p class="studio-help">
+        Export your current lesson first if you want to keep it.
+      </p>
+      <div id="resetDemoError" class="studio-error" role="alert" hidden></div>
+      <div class="studio-actions">
+        <button
+          id="btnExportBeforeDemoReset"
+          type="button"
+          class="studio-button"
+        >
+          Export lesson
+        </button>
+        <form method="dialog">
+          <button class="studio-button" type="submit">Keep my run</button>
+        </form>
+        <button
+          id="btnConfirmDemoReset"
+          type="button"
+          class="studio-button studio-danger-button"
+        >
+          Reset my demo
+        </button>
+      </div>
+    </dialog>
+    <dialog
+      id="replaceDraftDialog"
+      class="studio-dialog"
+      aria-labelledby="replaceDraftHeading"
+    >
+      <h2 id="replaceDraftHeading">Start a different lesson?</h2>
+      <p class="studio-help">
+        The current draft will be replaced. You can export it first to keep a
+        copy.
+      </p>
+      <div class="studio-actions">
+        <button id="btnCancelReplace" type="button" class="studio-button">
+          Keep current draft
+        </button>
+        <button
+          id="btnConfirmReplace"
+          type="button"
+          class="studio-button studio-primary"
+        >
+          Replace draft
+        </button>
+      </div>
+    </dialog>
+    <div
+      id="toastBanner"
+      class="studio-toast"
+      role="status"
+      aria-live="polite"
+      hidden
+    ></div>
+    <script src="vendor/appwrite/appwrite-14.0.1.js"></script>
+    <script src="js/physics/projectile.js"></script>
+    <script src="js/physics/forces.js"></script>
+    <script src="js/physics/pendulum.js"></script>
+    <script src="js/physics/circuits.js"></script>
+    <script src="js/physics/waves.js"></script>
+    <script src="js/physics/collisions.js"></script>
+    <script src="js/physics/extended.js"></script>
+    <script src="js/model-registry.js"></script>
+    <script src="js/product-profile.js"></script>
+    <script src="js/learning/measurements.js"></script>
+    <script src="js/request-audit.js"></script>
+    <script src="js/assignment-validator.js"></script>
+    <script src="js/teacher-generator.js"></script>
+    <script src="js/canvas-extended.js"></script>
+    <script src="js/canvasRenderer.js"></script>
+    <script src="js/teacher-view.js"></script>
+    <script src="js/teacher-access.js?v=3.1.3"></script>
+    <script src="js/teacher-preview.js"></script>
+    <script src="js/teacher-page.js?v=3.1.3"></script>
+  </body>
+</html>

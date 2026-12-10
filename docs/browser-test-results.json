@@ -1,0 +1,112 @@
+{
+  "generatedAt": "2026-12-10T07:52:54.635Z",
+  "checks": [
+    "Truck: preview/Run/Pause/Resume/end/reset, wrong prediction and retry, controlled friction, successful stop, persisted evidence, keyboard controls",
+    "Spring: amplitude/energy and mass/period controlled comparisons with preserved baseline, reflection and transfer retry",
+    "Projectile: fixed cliff/speed, 45° vs35° evidence, target and transfer feedback, progressive hint",
+    "All three lessons can be practised; completion requires saved numerical/comparison evidence and submitted reflection",
+    "Three labs × five widths × light/dark: no horizontal overflow, visible diagram, one instruction; automated axe scans, tab keys, native picker, dialog focus, 200% CSS zoom",
+    "Reduced motion: all three labs finish a committed trial without forced animation and permit keyboard time stepping",
+    "Efficiency: 40 slider events batched to ≤2 solves, zero drag-generated trials, zero solver/closed-chart calls during playback",
+    "Real tab visibility change pauses the trial and keeps its clock fixed",
+    "Legacy heating link: temperature follows the selected physical time; preview does not create a fourth featured lesson"
+  ],
+  "performance": [
+    {
+      "model": "energy",
+      "batchedEvents": 40,
+      "batchedSolves": 1,
+      "samples": 24,
+      "p95Ms": 18.600000023841858,
+      "maxLongTaskMs": 0
+    },
+    {
+      "model": "springs",
+      "batchedEvents": 40,
+      "batchedSolves": 1,
+      "samples": 24,
+      "p95Ms": 18.099999994039536,
+      "maxLongTaskMs": 0
+    },
+    {
+      "model": "projectile",
+      "batchedEvents": 40,
+      "batchedSolves": 1,
+      "samples": 24,
+      "p95Ms": 19,
+      "maxLongTaskMs": 0
+    }
+  ],
+  "accessibility": [
+    {
+      "label": "energy light desktop",
+      "violations": [],
+      "manualReview": [],
+      "passes": 29
+    },
+    {
+      "label": "energy knowledge check",
+      "violations": [],
+      "manualReview": [],
+      "passes": 29
+    },
+    {
+      "label": "energy dark desktop",
+      "violations": [],
+      "manualReview": [],
+      "passes": 29
+    },
+    {
+      "label": "springs light desktop",
+      "violations": [],
+      "manualReview": [],
+      "passes": 29
+    },
+    {
+      "label": "springs knowledge check",
+      "violations": [],
+      "manualReview": [],
+      "passes": 29
+    },
+    {
+      "label": "springs dark desktop",
+      "violations": [],
+      "manualReview": [],
+      "passes": 29
+    },
+    {
+      "label": "projectile light desktop",
+      "violations": [],
+      "manualReview": [],
+      "passes": 29
+    },
+    {
+      "label": "projectile knowledge check",
+      "violations": [],
+      "manualReview": [],
+      "passes": 29
+    },
+    {
+      "label": "projectile dark desktop",
+      "violations": [],
+      "manualReview": [],
+      "passes": 29
+    },
+    {
+      "label": "energy mobile",
+      "violations": [],
+      "manualReview": [],
+      "passes": 30
+    }
+  ],
+  "environment": {
+    "node": "v25.2.1",
+    "platform": "win32",
+    "architecture": "x64",
+    "cpu": "AMD Ryzen 9 9950X 16-Core Processor            ",
+    "logicalCpuCount": 32,
+    "memoryGiB": 64
+  },
+  "scope": "Isolated local browser. No live AI/Appwrite, human screen reader, or physical mobile device tested.",
+  "browser": "Chrome/158.0.8127.90"
+}

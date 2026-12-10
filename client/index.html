@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="en" class="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Start with three guided investigations or explore twelve physics models. Change inputs, compare trials, and discover how the world works."
+    />
+    <title>LearnSim — The Physics Notebook</title>
+    <link rel="icon" type="image/svg+xml" href="assets/learnsim-mark.svg" />
+    <script src="startup.js"></script>
+    <script src="/backend-config.js?v=3.1.3"></script>
+    <script src="workspace-auth.js"></script>
+    <script src="workspace-transport.js"></script>
+    <script src="workspace-utils.js"></script>
+    <script src="confirm-dialog.js"></script>
+    <link rel="stylesheet" href="vendor/tailwind.css" />
+    <script src="vendor/phosphor/index.js"></script>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="student-focus.css" />
+  </head>
+  <body class="student-workspace">
+    <a href="#simHeading" class="skip-link visually-hidden"
+      >Skip to the experiment</a
+    >
+    <div
+      id="srAnnouncer"
+      class="visually-hidden"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+    <div id="startupSplash" class="startup-splash">
+      <div class="startup-content">
+        <span class="notebook-mark" aria-hidden="true">L.</span>
+        <h2>LearnSim</h2>
+        <p id="startupStatus" role="status">Preparing your physics notebook…</p>
+      </div>
+    </div>
+
+    <header id="appHeader" class="notebook-header">
+      <a href="/" id="brandLogo" class="notebook-brand">
+        <span class="notebook-mark" aria-hidden="true">L.</span
+        ><span>LearnSim</span>
+      </a>
+      <span class="header-subject">The physics notebook</span>
+      <nav class="header-actions" aria-label="Workspace tools">
+        <a id="btnOpenActivityBuilder" href="teacher.html" class="teacher-link">
+          <i class="ph-bold ph-chalkboard-teacher" aria-hidden="true"></i
+          ><span>Teacher studio</span>
+          <span id="teacherVerifiedBadge" class="hidden">Verified</span>
+        </a>
+        <button
+          id="btnToggleCaptions"
+          type="button"
+          aria-pressed="true"
+          class="icon-button secondary-tool"
+          aria-label="Toggle live captions"
+        >
+          <i class="ph-bold ph-closed-captioning" aria-hidden="true"></i>
+        </button>
+        <button
+          id="btnToggleTheme"
+          type="button"
+          aria-label="Switch to dark theme"
+          class="icon-button"
+        >
+          <i id="themeIcon" class="ph-bold ph-moon" aria-hidden="true"></i>
+        </button>
+        <button
+          id="btnOpenProfileDialog"
+          type="button"
+          aria-label="Your progress and account"
+          class="icon-button notebook-profile"
+        >
+          G
+        </button>
+      </nav>
+      <button
+        id="btnToggleSidebar"
+        type="button"
+        hidden
+        aria-controls="leftSidebar"
+        aria-expanded="false"
+      >
+        Choose an investigation
+      </button>
+    </header>
+
+    <div class="workspace-shell">
+      <section
+        id="leftSidebar"
+        class="investigation-library"
+        aria-labelledby="libraryHeading"
+      >
+        <div
+          class="library-mode-switch"
+          role="group"
+          aria-label="Choose your learning path"
+        >
+          <button id="btnGuidedLibrary" type="button" aria-pressed="true">
+            Guided investigations
+          </button>
+          <button id="btnExploreLibrary" type="button" aria-pressed="false">
+            Explore all 12 models
+          </button>
+        </div>
+        <div class="library-heading">
+          <div>
+            <p id="librarySubjectLabel" class="section-label">
+              Physics · Motion &amp; energy
+            </p>
+            <h2 id="libraryHeading">Choose an investigation</h2>
+          </div>
+          <p id="libraryIntro" class="library-intro">
+            Make a prediction. Change one thing. See what happens.
+          </p>
+        </div>
+        <div id="libraryFilters" class="library-filters" hidden>
+          <div class="library-search">
+            <label for="filterConceptSearch">Find a model</label>
+            <input
+              id="filterConceptSearch"
+              type="search"
+              placeholder="Search topic, name, or formula"
+            />
+          </div>
+          <div>
+            <label for="filterTopic">Topic</label>
+            <select id="filterTopic">
+              <option value="all">All topics</option>
+            </select>
+          </div>
+          <div>
+            <label for="filterDifficulty">Difficulty</label>
+            <select id="filterDifficulty">
+              <option value="all">All levels</option>
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+          </div>
+          <button id="btnClearLibraryFilters" type="button" class="text-button">
+            Clear filters
+          </button>
+        </div>
+        <p
+          id="libraryResultCount"
+          class="library-result-count"
+          role="status"
+          hidden
+        ></p>
+        <div class="mobile-lesson-picker">
+          <label id="libraryPickerLabel" for="featuredLessonSelect"
+            >Investigation</label
+          >
+          <select id="featuredLessonSelect">
+            <option value="energy">Can you stop the truck?</option>
+            <option value="projectile">Is 45° always best?</option>
+            <option value="springs">What changes the period?</option>
+          </select>
+        </div>
+        <nav aria-label="Physics model library">
+          <ul id="conceptLibraryList" class="investigation-list"></ul>
+        </nav>
+        <div class="library-footer">
+          <p id="sessionModeNotice">
+            Your work stays on this device. No account needed.
+          </p>
+          <div class="progress-summary">
+            <span id="sidebarProgressLabel">0 / 3 practised</span>
+            <div class="progress-track">
+              <div id="sidebarProgressBar" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+        <button id="btnCloseSidebarMobile" type="button" hidden>Close</button>
+      </section>
+      <div id="sidebarBackdrop" hidden></div>
+
+      <main id="mainContent">
+        <section
+          id="classroomBanner"
+          class="hidden classroom-banner"
+          aria-label="Classroom activity"
+        >
+          <div>
+            <strong id="classroomTitleBadge">Classroom assignment</strong>
+            <p id="classroomGoalText"></p>
+          </div>
+          <button id="btnExitClassroomMode" type="button" class="btn-secondary">
+            Back to investigations
+          </button>
+        </section>
+
+        <section id="conceptHeader" class="concept-header">
+          <div>
+            <div class="lesson-meta">
+              <span id="simTopicBadge">Work and energy</span
+              ><span aria-hidden="true">/</span
+              ><span id="simDifficultyBadge">Intermediate</span
+              ><span id="simMasteryBadge"></span>
+            </div>
+            <h1 id="simHeading" tabindex="-1">Can you stop the truck?</h1>
+            <p id="simOverviewText"></p>
+            <button
+              id="btnSwitchModelMode"
+              type="button"
+              class="text-button model-mode-link"
+            >
+              Explore this model freely
+            </button>
+          </div>
+          <div class="lesson-tools">
+            <button
+              id="btnPinBaseline"
+              type="button"
+              aria-pressed="false"
+              class="btn-secondary"
+            >
+              <i class="ph-bold ph-push-pin" aria-hidden="true"></i
+              ><span id="pinBaselineLabel">Keep for comparison</span>
+            </button>
+            <button
+              id="btnShareSnapshot"
+              type="button"
+              class="icon-button"
+              aria-label="Share this experiment"
+            >
+              <i class="ph-bold ph-share-network" aria-hidden="true"></i>
+            </button>
+          </div>
+        </section>
+
+        <div class="discovery-layout">
+          <section
+            class="simulation-column"
+            aria-label="Experiment and results"
+          >
+            <div class="experiment-surface">
+              <div class="simulation-toolbar">
+                <div class="playback-actions">
+                  <button id="btnRunSim" type="button" class="btn-primary">
+                    <i
+                      id="runSimIcon"
+                      class="ph-fill ph-play"
+                      aria-hidden="true"
+                    ></i
+                    ><span id="runSimLabel">Run experiment</span>
+                  </button>
+                  <button id="btnPauseSim" type="button" class="btn-secondary">
+                    <i class="ph-bold ph-pause" aria-hidden="true"></i
+                    ><span>Pause</span>
+                  </button>
+                  <button
+                    id="btnResetSim"
+                    type="button"
+                    class="icon-button"
+                    aria-label="Rewind this run to time zero"
+                    title="Rewind to time zero; keep this setup"
+                  >
+                    <i
+                      class="ph-bold ph-arrow-counter-clockwise"
+                      aria-hidden="true"
+                    ></i>
+                  </button>
+                </div>
+                <div class="playback-status">
+                  <span id="experimentStatus">Setup</span
+                  ><span id="simClockBadge">t = 0.00 s</span>
+                </div>
+                <details class="display-options">
+                  <summary>View options</summary>
+                  <div>
+                    <label
+                      ><input id="chkShowVectors" type="checkbox" checked />
+                      Show vectors</label
+                    >
+                    <label
+                      ><input id="chkShowGrid" type="checkbox" /> Show
+                      grid</label
+                    >
+                    <label for="simSpeedSelect">Playback speed</label
+                    ><select id="simSpeedSelect">
+                      <option value="0.5">0.5×</option>
+                      <option value="1" selected>1×</option>
+                      <option value="2">2×</option>
+                    </select>
+                  </div>
+                </details>
+              </div>
+              <div id="canvasDragHint" class="canvas-guidance">
+                <span id="canvasDragHintText"
+                  >Use the controls below to change the experiment.</span
+                >
+              </div>
+              <div class="simulation-stage">
+                <canvas
+                  id="simCanvas"
+                  role="img"
+                  aria-label="Physics experiment. Current readings and a data table are available below."
+                  aria-describedby="liveCaptionText"
+                ></canvas>
+              </div>
+              <div class="timeline-controls">
+                <label for="simTimeline">Physical time</label
+                ><input
+                  id="simTimeline"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.001"
+                  value="0"
+                /><button
+                  id="btnStepTime"
+                  type="button"
+                  class="btn-secondary"
+                  aria-label="Step forward in physical time"
+                >
+                  Step +
+                </button>
+              </div>
+              <section
+                class="now-measurements"
+                aria-label="Current measurements"
+              >
+                <h2>Now</h2>
+                <div id="nowReadouts"></div>
+              </section>
+              <div id="liveCaptionBar" class="live-caption">
+                <i class="ph-bold ph-subtitles" aria-hidden="true"></i>
+                <p id="liveCaptionText"></p>
+              </div>
+              <section
+                class="experiment-controls"
+                aria-labelledby="controlsHeading"
+              >
+                <div class="section-heading">
+                  <h2 id="controlsHeading">Change the experiment</h2>
+                  <button
+                    id="btnResetDefaults"
+                    type="button"
+                    class="text-button"
+                  >
+                    Restore starting values
+                  </button>
+                </div>
+                <div id="fixedGivens" class="fixed-givens"></div>
+                <div id="inlineChipsContainer" class="lesson-controls"></div>
+                <p id="controlError" role="status" class="control-error"></p>
+                <div
+                  id="presetButtonsContainer"
+                  class="compatible-presets"
+                ></div>
+                <div id="inlineChipEditor" class="hidden value-editor">
+                  <div class="editor-heading">
+                    <label id="editorLabel" for="editorNumInput">Variable</label
+                    ><span id="editorBoundsHint"></span>
+                  </div>
+                  <div class="editor-fields">
+                    <button
+                      id="btnStepDec"
+                      type="button"
+                      aria-label="Decrease value"
+                      class="btn-secondary"
+                    >
+                      −</button
+                    ><input
+                      id="editorNumInput"
+                      type="number"
+                      aria-describedby="editorBoundsHint editorUnit"
+                    /><span id="editorUnit"></span
+                    ><button
+                      id="btnStepInc"
+                      type="button"
+                      aria-label="Increase value"
+                      class="btn-secondary"
+                    >
+                      +</button
+                    ><button
+                      id="btnCloseChipEditor"
+                      type="button"
+                      class="btn-secondary"
+                    >
+                      Done
+                    </button>
+                  </div>
+                  <div id="editorQuickPresets" class="hidden"></div>
+                </div>
+              </section>
+            </div>
+
+            <section class="results-section" aria-labelledby="outcomeHeading">
+              <div class="section-heading">
+                <h2 id="outcomeHeading">Calculated outcome</h2>
+                <span>For this setup</span>
+              </div>
+              <div id="telemetryGrid"></div>
+              <div class="formula-line">
+                <span>Relationship</span>
+                <p id="formulaDisplay"></p>
+              </div>
+              <details class="study-disclosure" id="modelScopeDetails">
+                <summary>Assumptions and model limits</summary>
+                <div id="modelScopeContent" class="disclosure-content"></div>
+              </details>
+              <details class="study-disclosure" id="graphDetails">
+                <summary>Explore the graph and data</summary>
+                <div class="data-toolbar">
+                  <div role="tablist" aria-label="Result view">
+                    <button
+                      id="tabOutChart"
+                      role="tab"
+                      aria-selected="true"
+                      aria-controls="paneOutChart"
+                      type="button"
+                      class="out-tab"
+                    >
+                      Graph</button
+                    ><button
+                      id="tabOutTable"
+                      role="tab"
+                      aria-selected="false"
+                      aria-controls="paneOutTable"
+                      tabindex="-1"
+                      type="button"
+                      class="out-tab"
+                    >
+                      Data table
+                    </button>
+                  </div>
+                  <button id="btnExportCsv" type="button" class="btn-secondary">
+                    Download CSV
+                  </button>
+                </div>
+                <div class="data-panes">
+                  <div
+                    id="paneOutChart"
+                    role="tabpanel"
+                    aria-labelledby="tabOutChart"
+                  >
+                    <div class="chart-stage">
+                      <canvas
+                        id="chartCanvas"
+                        role="img"
+                        aria-label="Plot of physical quantities. The data table provides the same values."
+                      ></canvas>
+                    </div>
+                  </div>
+                  <div
+                    id="paneOutTable"
+                    role="tabpanel"
+                    aria-labelledby="tabOutTable"
+                    class="hidden"
+                  >
+                    <div
+                      id="dataTableWrapper"
+                      tabindex="0"
+                      aria-label="Experiment data; scroll for more values"
+                    ></div>
+                  </div>
+                </div>
+              </details>
+            </section>
+          </section>
+
+          <section class="learning-column" aria-label="Guided investigation">
+            <div
+              id="learningModeTabs"
+              role="tablist"
+              aria-label="Learning stage"
+            >
+              <button
+                id="tabModeExplore"
+                role="tab"
+                aria-selected="true"
+                aria-controls="panelModeExplore"
+                type="button"
+                class="mode-tab"
+              >
+                Investigate <span id="guidedProgressPill">0/3</span></button
+              ><button
+                id="tabModePredict"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panelModePredict"
+                tabindex="-1"
+                type="button"
+                class="mode-tab"
+              >
+                Check understanding <span id="quizScorePill">0/3</span>
+              </button>
+            </div>
+            <div
+              id="panelModeExplore"
+              role="tabpanel"
+              aria-labelledby="tabModeExplore"
+            >
+              <details id="predictionDetails" class="prediction-section" open>
+                <summary>
+                  Before you run: make a prediction
+                  <span id="predictStatusChip">Not attempted</span>
+                </summary>
+                <div class="prediction-content">
+                  <p id="predictPromptText"></p>
+                  <div
+                    id="predictOptionsList"
+                    role="radiogroup"
+                    aria-label="Prediction options"
+                  ></div>
+                  <div class="prediction-actions">
+                    <button
+                      id="btnRunPrediction"
+                      type="button"
+                      class="btn-primary"
+                    >
+                      Record prediction &amp; run</button
+                    ><button
+                      id="btnSetupPredictBaseline"
+                      type="button"
+                      class="text-button"
+                    >
+                      Restore prediction setup
+                    </button>
+                    <button
+                      id="btnSetupPredictionTest"
+                      type="button"
+                      class="text-button"
+                      hidden
+                    >
+                      Load comparison setup
+                    </button>
+                  </div>
+                  <div
+                    id="predictFeedbackBox"
+                    class="hidden"
+                    role="status"
+                  ></div>
+                </div>
+              </details>
+              <section class="guided-focus">
+                <p class="section-label">Your investigation</p>
+                <h2>Your next step</h2>
+                <p id="guidedGoalText"></p>
+                <ol id="guidedStepsList"></ol>
+                <div class="step-navigation">
+                  <button
+                    id="btnPreviousStep"
+                    type="button"
+                    class="btn-secondary"
+                  >
+                    Previous</button
+                  ><span id="guidedStepPosition">Step 1 of 3</span
+                  ><button id="btnNextStep" type="button" class="btn-secondary">
+                    Next step
+                  </button>
+                </div>
+                <p id="trialStatus" class="trial-status" role="status"></p>
+                <button
+                  id="btnCommitComparison"
+                  type="button"
+                  class="btn-secondary"
+                >
+                  Record this comparison
+                </button>
+                <div id="lessonEvidenceSummary" class="evidence-summary"></div>
+              </section>
+              <section class="explanation-section">
+                <div class="section-heading">
+                  <h2>What do you notice?</h2>
+                  <button id="btnRevealHint" type="button" class="text-button">
+                    <i class="ph-bold ph-lightbulb" aria-hidden="true"></i
+                    ><span id="hintBtnLabel">Get a hint</span>
+                  </button>
+                </div>
+                <h3 id="explainHeadline"></h3>
+                <p id="explainSummary"></p>
+                <ul id="explainReasonsList"></ul>
+                <div id="hintLadderBox" class="hidden hint-box">
+                  <strong id="hintTierLabel">Hint 1 of 3</strong>
+                  <p id="hintBodyText"></p>
+                </div>
+              </section>
+              <details class="study-disclosure" id="reflectionDetails">
+                <summary>Explain it in your own words</summary>
+                <div class="disclosure-content">
+                  <label for="lessonReflection"
+                    >What changed, and what evidence helped you decide?</label
+                  ><textarea
+                    id="lessonReflection"
+                    rows="3"
+                    placeholder="I noticed… because…"
+                  ></textarea
+                  ><button
+                    id="btnSaveReflection"
+                    type="button"
+                    class="btn-secondary"
+                  >
+                    Save reflection
+                  </button>
+                  <p id="reflectionStatus" role="status">
+                    Your reflection is saved as submitted, not automatically
+                    graded.
+                  </p>
+                </div>
+              </details>
+              <details class="study-disclosure" id="notebookDetails">
+                <summary>Compare saved trials</summary>
+                <div class="disclosure-content">
+                  <div class="section-heading">
+                    <h2>Trial notebook</h2>
+                    <button
+                      id="btnClearNotebook"
+                      type="button"
+                      class="text-button"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                  <p>
+                    Choose a recorded trial to compare it with your current
+                    setup.
+                  </p>
+                  <button id="btnLogTrial" type="button" class="btn-secondary">
+                    Save this trial
+                  </button>
+                  <div id="labNotebookList"></div>
+                </div>
+              </details>
+              <details class="study-disclosure" id="practiceDetails">
+                <summary>
+                  Try a practice challenge
+                  <span id="exercisesProgressPill">0/1 passed</span>
+                </summary>
+                <div class="disclosure-content">
+                  <div id="exercisesList"></div>
+                </div>
+              </details>
+            </div>
+            <div
+              id="panelModePredict"
+              role="tabpanel"
+              aria-labelledby="tabModePredict"
+              class="hidden"
+            >
+              <div class="section-heading">
+                <h2>Check understanding</h2>
+                <span id="quizBannerScore">0/3 correct</span>
+              </div>
+              <p class="check-intro">
+                Use what you observed. Each answer includes feedback, and you
+                can try again.
+              </p>
+              <div id="quizQuestionsList"></div>
+            </div>
+          </section>
+        </div>
+        <footer class="notebook-footer">
+          <span>LearnSim · The physics notebook</span>
+          <p>Small experiments. Clear assumptions. Your own conclusions.</p>
+          <a href="teacher.html">Create a classroom activity</a>
+        </footer>
+      </main>
+    </div>
+    <!-- NATIVE DIALOG: PROGRESS & APPWRITE CLOUD ACCOUNT -->
+    <dialog
+      id="profileDialog"
+      class="app-dialog"
+      closedby="any"
+      aria-labelledby="profileDialogTitle"
+    >
+      <div
+        class="px-5 py-4 border-b border-[var(--border-color)] bg-[var(--bg-tertiary)] flex items-center justify-between"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            id="profileAvatarBadge"
+            class="w-9 h-9 rounded-lg bg-[var(--accent-cyan)] text-white font-mono font-bold text-sm flex items-center justify-center"
+          >
+            G
+          </div>
+          <div>
+            <h2 id="profileDialogTitle" class="text-base font-bold m-0">
+              Your learning notebook
+            </h2>
+            <p
+              id="profileSubtitle"
+              class="text-xs text-[var(--text-muted)] m-0"
+            >
+              Guest Session · Saved locally
+            </p>
+          </div>
+        </div>
+        <form method="dialog">
+          <button
+            type="submit"
+            aria-label="Close progress dialog"
+            class="p-1.5 rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-secondary)]"
+          >
+            <i class="ph-bold ph-x text-base" aria-hidden="true"></i>
+          </button>
+        </form>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto custom-scrollbar text-xs">
+        <p id="profileProgressScope">
+          Guided investigations · evidence from the three lessons
+        </p>
+        <div class="grid grid-cols-3 gap-2.5 text-center font-mono">
+          <div
+            class="p-3 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)]"
+          >
+            <div
+              id="statGuidedLabel"
+              class="text-[11px] text-[var(--text-muted)]"
+            >
+              Recorded steps
+            </div>
+            <div
+              id="statGuidedCount"
+              class="text-lg font-bold text-[var(--accent-cyan)] mt-1"
+            >
+              0 / 9
+            </div>
+          </div>
+          <div
+            class="p-3 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)]"
+          >
+            <div class="text-[11px] text-[var(--text-muted)]">Predictions</div>
+            <div
+              id="statPredictCount"
+              class="text-lg font-bold text-[var(--success)] mt-1"
+            >
+              0 / 3
+            </div>
+          </div>
+          <div
+            class="p-3 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-color)]"
+          >
+            <div class="text-[11px] text-[var(--text-muted)]">
+              Knowledge checks
+            </div>
+            <div
+              id="statQuizCount"
+              class="text-lg font-bold text-[var(--text-primary)] mt-1"
+            >
+              0 / 9
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="p-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-3"
+        >
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold m-0">Appwrite Cloud Sync</h2>
+            <span
+              id="cloudStatusChip"
+              class="font-mono text-[11px] px-2 py-0.5 rounded bg-[var(--bg-tertiary)] text-[var(--text-muted)]"
+              >Guest Mode</span
+            >
+          </div>
+
+          <div id="signedInPanel" class="hidden space-y-2">
+            <p
+              id="signedInDetails"
+              class="text-[var(--text-secondary)] m-0"
+            ></p>
+            <div class="flex gap-2">
+              <button
+                id="btnSyncNow"
+                type="button"
+                class="btn-secondary px-3 py-1.5 text-xs"
+              >
+                Sync Progress Now
+              </button>
+              <button
+                id="btnSignOut"
+                type="button"
+                class="btn-secondary px-3 py-1.5 text-xs text-[var(--danger)]"
+              >
+                Sign Out
+              </button>
+            </div>
+          </div>
+
+          <form id="formAuth" class="space-y-2.5">
+            <div class="flex gap-2 border-b border-[var(--border-subtle)] pb-2">
+              <button
+                id="btnAuthTabSignIn"
+                type="button"
+                class="font-semibold text-[var(--accent-cyan)]"
+              >
+                Sign In
+              </button>
+              <button
+                id="btnAuthTabRegister"
+                type="button"
+                class="text-[var(--text-muted)]"
+              >
+                Create Account
+              </button>
+            </div>
+            <div id="authNameRow" class="hidden">
+              <label for="authName" class="block font-medium mb-1"
+                >Full Name</label
+              >
+              <input
+                id="authName"
+                name="name"
+                type="text"
+                autocomplete="name"
+                class="w-full px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--control-border)]"
+              />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="authEmail" class="block font-medium mb-1"
+                  >Email</label
+                >
+                <input
+                  id="authEmail"
+                  name="email"
+                  type="email"
+                  autocomplete="username"
+                  required
+                  class="w-full px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--control-border)]"
+                />
+              </div>
+              <div>
+                <label for="authPassword" class="block font-medium mb-1"
+                  >Password (min 8 chars)</label
+                >
+                <input
+                  id="authPassword"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  minlength="8"
+                  required
+                  class="w-full px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--control-border)]"
+                />
+              </div>
+            </div>
+            <p id="authFeedback" class="hidden text-xs font-mono m-0"></p>
+            <button
+              id="btnSubmitAuth"
+              type="submit"
+              class="btn-primary px-4 py-2 text-xs"
+            >
+              Sign In to Sync
+            </button>
+          </form>
+        </div>
+
+        <div
+          class="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)]"
+        >
+          <button
+            id="btnResetAllProgress"
+            type="button"
+            class="text-xs font-semibold text-[var(--danger)] hover:underline"
+          >
+            Reset Local Progress
+          </button>
+          <form method="dialog">
+            <button type="submit" class="btn-secondary px-4 py-2 text-xs">
+              Done
+            </button>
+          </form>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- NATIVE DIALOG: SHARE EXPERIMENT SNAPSHOT -->
+    <dialog
+      id="shareSnapshotDialog"
+      class="app-dialog"
+      closedby="any"
+      aria-labelledby="shareSnapshotTitle"
+    >
+      <div
+        class="px-5 py-4 border-b border-[var(--border-color)] bg-[var(--bg-tertiary)] flex items-center justify-between"
+      >
+        <h2 id="shareSnapshotTitle" class="text-base font-bold m-0">
+          Share an experiment
+        </h2>
+        <form method="dialog">
+          <button
+            type="submit"
+            aria-label="Close share dialog"
+            class="p-1.5 rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-secondary)]"
+          >
+            <i class="ph-bold ph-x text-base" aria-hidden="true"></i>
+          </button>
+        </form>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <p
+          id="shareSummaryPreview"
+          class="text-[var(--text-secondary)] m-0"
+        ></p>
+        <div class="flex gap-2">
+          <input
+            aria-label="Experiment link"
+            id="inputSnapshotUrl"
+            type="text"
+            readonly
+            class="flex-1 px-3 py-2 rounded-lg bg-[var(--bg-primary)] border border-[var(--control-border)] font-mono text-xs"
+          />
+          <button
+            id="btnCopySnapshotUrl"
+            type="button"
+            class="btn-primary px-3.5 py-2 text-xs"
+          >
+            Copy Link
+          </button>
+        </div>
+        <div class="flex justify-end pt-2">
+          <form method="dialog">
+            <button type="submit" class="btn-secondary px-4 py-2 text-xs">
+              Close
+            </button>
+          </form>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Toast Container -->
+    <div
+      id="toastBanner"
+      role="status"
+      aria-live="polite"
+      class="hidden pointer-events-none fixed bottom-4 right-4 z-50 max-w-sm px-4 py-2.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-strong)] shadow-lg text-xs font-medium text-[var(--text-primary)]"
+    ></div>
+
+    <script src="vendor/appwrite/appwrite-14.0.1.js"></script>
+    <script src="js/physics/projectile.js"></script>
+    <script src="js/physics/forces.js"></script>
+    <script src="js/physics/pendulum.js"></script>
+    <script src="js/physics/circuits.js"></script>
+    <script src="js/physics/waves.js"></script>
+    <script src="js/physics/collisions.js"></script>
+    <script src="js/physics/extended.js"></script>
+    <script src="js/model-registry.js"></script>
+    <script src="js/request-audit.js"></script>
+    <script src="js/assignment-validator.js"></script>
+    <script src="js/curriculum-extended.js"></script>
+    <script src="js/curriculum.js"></script>
+    <script src="js/product-profile.js"></script>
+    <script src="js/learning/experiment-state.js"></script>
+    <script src="js/learning/measurements.js"></script>
+    <script src="js/learning/lesson-evidence.js"></script>
+    <script src="js/learning/setups.js"></script>
+    <script src="js/learning/exploration-lessons.js"></script>
+    <script src="js/curriculum-focused.js"></script>
+    <script src="js/teacher-generator.js"></script>
+    <script src="js/canvas-extended.js"></script>
+    <script src="js/canvasRenderer.js"></script>
+    <script src="js/chartRenderer.js"></script>
+    <script src="js/app.js?v=3.1.3"></script>
+  </body>
+</html>

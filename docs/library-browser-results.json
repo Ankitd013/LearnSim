@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-12-10T07:53:25.652Z",
+  "browser": "Chrome/158.0.8127.90",
+  "checks": [
+    "Three guided investigations remain the default; Explore exposes all 12 models, 42 presets, 60 questions and 48 practice tasks",
+    "Search and topic/difficulty filters work together; an empty result can be cleared without losing access to the catalogue",
+    "Every model renders its diagram, complete editable variables, presets, five questions and four tasks; full projectile, ramp and spring presets work",
+    "Exploration records completed thermal trials and target success; later failed runs and reload preserve the witness, prediction, quiz response and ungraded reflection",
+    "Full spring exploration restores stiffness control and keeps its saved trials separate from the fixed-stiffness guided investigation and 3-lesson progress",
+    "A fresh page immediately renders imported thermal successes and notebook trials; older remote progress cannot overwrite a newer local record or its explanation",
+    "Baseline and saved-trial overlays, graph, accessible table and full CSV export retain exact heating data: 162 s, 74°C and 97200 J",
+    "A nonfeatured thermal snapshot publishes through the real local server and launches anonymously with its complete original setup and editable controls",
+    "Delayed real snapshot responses are discarded after a model change or mode switch; the chosen parameters, catalogue and nonclassroom state remain intact",
+    "Full-library controls reflow at 320, 390, 768 and 1440 px; mobile selection, light/dark accessibility scans and legacy model links work"
+  ],
+  "catalogue": {
+    "models": 12,
+    "presets": 42,
+    "steps": 36,
+    "predictions": 12,
+    "questions": 60,
+    "exercises": 48
+  },
+  "accessibility": [
+    {
+      "label": "full library 1440 light",
+      "violations": [],
+      "manualReview": [],
+      "passes": 31
+    },
+    {
+      "label": "full library 320 light",
+      "violations": [],
+      "manualReview": [],
+      "passes": 30
+    },
+    {
+      "label": "full library 320 dark",
+      "violations": [],
+      "manualReview": [],
+      "passes": 30
+    }
+  ],
+  "scope": "Real isolated Express and Chromium browser. Only local disposable storage and anonymous snapshots; no live Appwrite/AI or manual assistive-technology audit.",
+  "csvMethod": "Captured the actual Blob passed to createObjectURL while intercepting the detached download anchor; verified full rows against independent heating values.",
+  "delayedShareMethod": "A browser fetch wrapper delays the actual local GET /api/share response after HTTP completion; its untouched status/body are released after a newer mode/model selection. One original request per case; no response fixture or extra backend call.",
+  "restoredProgressMethod": "Browser fixture for GET /api/progress returns genuine thermal evidence captured earlier in this run. A fresh browser verifies immediate rendered restoration; a second isolated context uses conflicting timestamps and confirms newer local evidence wins. This is not a live cloud-sync claim.",
+  "pageErrors": [],
+  "externalRequests": []
+}
