@@ -206,7 +206,7 @@
         status: "The check needs a finite numerical result and target.",
       };
     }
-    let passed = false;
+    let passed;
     if (rule.op === ">=") passed = actual >= rule.value;
     else if (rule.op === "<=") passed = actual <= rule.value;
     else if (
@@ -228,6 +228,159 @@
       status: `${pretty(actual)}${unit}; required ${rule.op === "approx" ? `${pretty(rule.value)} ± ${pretty(rule.tol)}` : `${rule.op} ${pretty(rule.value)}`}${unit}.`,
     };
   }
+
+  const MODEL_CONSISTENCY_CHECKS = {
+    energy(run, invariant, add) {
+      const m = run.metrics;
+      invariant(
+        run.points.every((point) =>
+          near(point.ke + point.pe + point.thermal, m.initialEnergy, 1e-6, 1e-8),
+        ),
+        "Kinetic, potential and thermal energy do not balance.",
+      );
+      if (m.stoppingDistance === null) {
+        add(
+          "info",
+          "no_stopping_distance",
+          "simulation.stoppingDistance",
+          "The chosen slope and friction do not bring forward motion to a stop. A stopping-distance target cannot pass in this setup.",
+        );
+      }
+    },
+    springs(run, invariant) {
+      const p = run.params;
+      invariant(
+        run.points.every((point) =>
+          near(
+            point.ke + point.pe,
+            0.5 * p.springConstant * p.amplitude ** 2,
+            1e-7,
+            1e-8,
+          ),
+        ),
+        "Spring mechanical energy is not conserved.",
+      );
+    },
+    thermal(run, invariant, add) {
+      const p = run.params;
+      const m = run.metrics;
+      invariant(
+        near(
+          m.heatAdded,
+          p.mass * p.specificHeat * m.temperatureRise,
+          1e-6,
+          1e-8,
+        ),
+        "Heating energy does not equal mcΔT.",
+      );
+      if (m.temperatureRise > 1000) {
+        add(
+          "warning",
+          "thermal_regime",
+          "simulation.finalTemperature",
+          "This temperature rise is very large. The constant-heat-capacity/no-phase-change model may not describe the intended real material; review its physical regime.",
+        );
+      }
+    },
+    buoyancy(run, invariant) {
+      const p = run.params;
+      const m = run.metrics;
+      invariant(
+        near(
+          m.buoyantForce,
+          p.fluidDensity * p.gravity * m.displacedVolume,
+          1e-7,
+          1e-8,
+        ),
+        "Buoyant force does not match displaced-fluid weight.",
+      );
+    },
+    gravitation(run, invariant) {
+      const p = run.params;
+      invariant(
+        near(
+          run.metrics.orbitalSpeed ** 2,
+          (6.6743e-11 * p.centralMass) / p.orbitalRadius,
+          1e-7,
+          1e-8,
+        ),
+        "Circular speed does not satisfy Newtonian gravity.",
+      );
+    },
+    optics(run, invariant) {
+      const p = run.params;
+      const m = run.metrics;
+      if (!m.totalInternalReflection) {
+        invariant(
+          near(
+            p.n1 * Math.sin((p.incidentDeg * Math.PI) / 180),
+            p.n2 * Math.sin((m.refractionDeg * Math.PI) / 180),
+            1e-9,
+            1e-9,
+          ),
+          "Refraction does not satisfy Snell’s law.",
+        );
+      }
+    },
+    circuits(run, invariant) {
+      const m = run.metrics;
+      invariant(
+        near(m.power, m.p1 + m.p2, 0.03, 0.001),
+        "Circuit branch power does not sum to source power.",
+      );
+    },
+    forces(run, invariant) {
+      const m = run.metrics;
+      invariant(
+        near(m.netForce, run.params.mass * m.acceleration, 0.04, 0.001),
+        "Net force does not equal mass times acceleration within displayed rounding.",
+      );
+    },
+    collisions(run, invariant) {
+      const p = run.params;
+      const m = run.metrics;
+      invariant(
+        near(
+          m.totalMomentum,
+          p.m1 * m.v1After + p.m2 * m.v2After,
+          0.25,
+          0.001,
+        ),
+        "Post-impact momentum does not match initial momentum within displayed rounding.",
+      );
+    },
+    waves(run, invariant) {
+      const p = run.params;
+      invariant(
+        near(run.metrics.wavelength * p.frequency, p.waveSpeed, 0.004, 0.001),
+        "Wavelength and frequency do not reproduce wave speed.",
+      );
+    },
+    projectile(run, invariant) {
+      const p = run.params;
+      if (p.dragCoeff === 0 && p.height === 0) {
+        invariant(
+          near(
+            run.metrics.range,
+            (p.speed ** 2 * Math.sin((2 * p.angleDeg * Math.PI) / 180)) /
+              p.gravity,
+            0.002,
+            0.0001,
+          ),
+          "Projectile range disagrees with the equal-height analytical result.",
+        );
+      }
+    },
+    pendulum(run, invariant) {
+      const initial = run.metrics.initialEnergy;
+      invariant(
+        run.points.every((point) =>
+          near(point.ke + point.pe + point.thermal, initial, 0.01, 0.001),
+        ),
+        "Pendulum energy accounting is inconsistent.",
+      );
+    },
+  };
 
   function validateAssignment(draft, options = {}) {
     const issues = [];
@@ -583,141 +736,14 @@
       baselineRun = simulate(draft.params, "simulation");
       if (baselineRun) {
         baselineMetrics = { ...baselineRun.metrics };
-        const p = baselineRun.params;
-        const m = baselineRun.metrics;
         const invariant = (ok, description) => {
           if (!ok) add("error", "model_consistency", "simulation", description);
         };
-        if (draft.conceptId === "energy") {
-          invariant(
-            baselineRun.points.every((point) =>
-              near(
-                point.ke + point.pe + point.thermal,
-                m.initialEnergy,
-                1e-6,
-                1e-8,
-              ),
-            ),
-            "Kinetic, potential and thermal energy do not balance.",
-          );
-          if (m.stoppingDistance === null)
-            add(
-              "info",
-              "no_stopping_distance",
-              "simulation.stoppingDistance",
-              "The chosen slope and friction do not bring forward motion to a stop. A stopping-distance target cannot pass in this setup.",
-            );
-        } else if (draft.conceptId === "springs")
-          invariant(
-            baselineRun.points.every((point) =>
-              near(
-                point.ke + point.pe,
-                0.5 * p.springConstant * p.amplitude ** 2,
-                1e-7,
-                1e-8,
-              ),
-            ),
-            "Spring mechanical energy is not conserved.",
-          );
-        else if (draft.conceptId === "thermal") {
-          invariant(
-            near(
-              m.heatAdded,
-              p.mass * p.specificHeat * m.temperatureRise,
-              1e-6,
-              1e-8,
-            ),
-            "Heating energy does not equal mcΔT.",
-          );
-          if (m.temperatureRise > 1000)
-            add(
-              "warning",
-              "thermal_regime",
-              "simulation.finalTemperature",
-              "This temperature rise is very large. The constant-heat-capacity/no-phase-change model may not describe the intended real material; review its physical regime.",
-            );
-        } else if (draft.conceptId === "buoyancy")
-          invariant(
-            near(
-              m.buoyantForce,
-              p.fluidDensity * p.gravity * m.displacedVolume,
-              1e-7,
-              1e-8,
-            ),
-            "Buoyant force does not match displaced-fluid weight.",
-          );
-        else if (draft.conceptId === "gravitation")
-          invariant(
-            near(
-              m.orbitalSpeed ** 2,
-              (6.6743e-11 * p.centralMass) / p.orbitalRadius,
-              1e-7,
-              1e-8,
-            ),
-            "Circular speed does not satisfy Newtonian gravity.",
-          );
-        else if (draft.conceptId === "optics" && !m.totalInternalReflection)
-          invariant(
-            near(
-              p.n1 * Math.sin((p.incidentDeg * Math.PI) / 180),
-              p.n2 * Math.sin((m.refractionDeg * Math.PI) / 180),
-              1e-9,
-              1e-9,
-            ),
-            "Refraction does not satisfy Snell’s law.",
-          );
-        else if (draft.conceptId === "circuits")
-          invariant(
-            near(m.power, m.p1 + m.p2, 0.03, 0.001),
-            "Circuit branch power does not sum to source power.",
-          );
-        else if (draft.conceptId === "forces")
-          invariant(
-            near(m.netForce, p.mass * m.acceleration, 0.04, 0.001),
-            "Net force does not equal mass times acceleration within displayed rounding.",
-          );
-        else if (draft.conceptId === "collisions")
-          invariant(
-            near(
-              m.totalMomentum,
-              p.m1 * m.v1After + p.m2 * m.v2After,
-              0.25,
-              0.001,
-            ),
-            "Post-impact momentum does not match initial momentum within displayed rounding.",
-          );
-        else if (draft.conceptId === "waves")
-          invariant(
-            near(m.wavelength * p.frequency, p.waveSpeed, 0.004, 0.001),
-            "Wavelength and frequency do not reproduce wave speed.",
-          );
-        else if (
-          draft.conceptId === "projectile" &&
-          p.dragCoeff === 0 &&
-          p.height === 0
-        )
-          invariant(
-            near(
-              m.range,
-              (p.speed ** 2 * Math.sin((2 * p.angleDeg * Math.PI) / 180)) /
-                p.gravity,
-              0.002,
-              0.0001,
-            ),
-            "Projectile range disagrees with the equal-height analytical result.",
-          );
-        else if (draft.conceptId === "pendulum")
-          invariant(
-            baselineRun.points.every((point) =>
-              near(
-                point.ke + point.pe + point.thermal,
-                m.initialEnergy,
-                0.01,
-                0.001,
-              ),
-            ),
-            "Pendulum energy accounting is inconsistent.",
-          );
+        MODEL_CONSISTENCY_CHECKS[draft.conceptId]?.(
+          baselineRun,
+          invariant,
+          add,
+        );
       }
     }
     checkpoint(

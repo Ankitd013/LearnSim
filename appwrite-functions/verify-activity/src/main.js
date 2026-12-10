@@ -1,6 +1,5 @@
 import { Client, Account, TablesDB, Users } from "node-appwrite";
 import { createRequire } from "node:module";
-import { randomBytes } from "node:crypto";
 const require = createRequire(import.meta.url);
 const { createRuntime } = require("../shared/server/runtime-factory");
 const {
@@ -72,7 +71,7 @@ export function createHandler(dependencies = {}) {
   const verifyTeacher = dependencies.verifyTeacher || assertVerifiedTeacher;
   let cachedRuntime = dependencies.runtime || null;
   let cachedTablesClient = null;
-  return async ({ req, res, log = () => {}, error = () => {} }) => {
+  return async ({ req, res, log: _log = () => {}, error = () => {} }) => {
     let payload;
     try {
       payload =

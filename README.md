@@ -40,9 +40,10 @@ LearnSim separates **pedagogical exploration**, **numerical physics truth**, and
 | :------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Physics Engines (UMD)**        | `client/js/physics/` (`projectile.js`, `forces.js`, `pendulum.js`, `circuits.js`, `waves.js`, `collisions.js`, `extended.js` covering energy ramps, springs, refraction/TIR, heating, buoyancy, and circular orbits). Shared identically by browser, Express, and Appwrite Function.                                          |
 | **Learning State & Evidence**    | `client/js/learning/` (`experiment-state.js`, `measurements.js`, `lesson-evidence.js`, `setups.js`, `exploration-lessons.js`) keeps pure immutable trial snapshots, clock sampling, controlled-comparison verification, and versioned persistence separate from DOM rendering.                                                |
-| **Canvas & Accessible Data**     | `canvasRenderer.js`, `canvas-extended.js`, `chartRenderer.js`, plus keyboard controls, time stepping, `prefers-reduced-motion` support, live captions (`aria-live`), semantic HTML tables, and CSV export.                                                                                                                    |
-| **Teacher Studio & AI Designer** | `teacher-page.js`, `teacher-view.js`, `teacher-access.js`, `teacher-preview.js`, `server/gemini-teacher.js`, `server/generation-service.js`. Includes manual authoring across all 12 models, 9 verified examples, live student preview, AI generation, server validation, private workspace drafts, and student link sharing. |
-| **Dual Backend & Security**      | Express (`server/index.js`, `public-boundary.js`, `workspace-session.js`, `demo-broker.js`, `budget-service.js`, `lesson-service.js`) and Appwrite (`appwrite-functions/verify-activity/src/main.js`, bundled via `scripts/build-function.cjs`).                                                                              |
+| **Canvas & Accessible Data**     | Modular 2D renderers (`client/js/canvas/` + `canvasRenderer.js` + `canvas-extended.js` + `chartRenderer.js`), keyboard controls, time stepping, `prefers-reduced-motion` and `forced-colors` / high-contrast support, live captions (`aria-live`), semantic HTML tables, and CSV export.                                                                                                                    |
+| **Student UI Controllers**       | Modular UMD controllers in `client/js/student/` (`cloud-sync.js`, `library-controls.js`, `learning-panels.js`, `experiment-runner.js`, `canvas-events.js`) orchestrated by `client/js/app.js`. |
+| **Teacher Studio & AI Designer** | Modular studio controllers in `client/js/teacher/` (`review-editor.js`, `workspace-actions.js`) + `teacher-page.js`, `teacher-view.js`, `teacher-access.js`, `teacher-preview.js`, `server/gemini-teacher.js`, `server/generation-service.js`. Includes manual authoring across all 12 models, 9 verified examples, live student preview, AI generation, server validation, private workspace drafts, and student link sharing. |
+| **Dual Backend & Security**      | Express (`server/index.js`, `public-boundary.js`, `workspace-session.js`, `demo-broker.js`, `budget-service.js`, `lesson-service.js`) and Appwrite (`appwrite-functions/verify-activity/src/main.js`). Enforces hash-pinned SHA-256 CSP (via `scripts/csp-builder.cjs` without `'unsafe-inline'`), `X-Frame-Options`, `Permissions-Policy`, COOP/CORP headers, strict origin checks, and rate limiting. |
 | **Storage & Privacy**            | Transactional `FileStateStore` locally and Appwrite `TablesDB` (`learnsim_db/private_runtime`, `rowSecurity: true`, empty client `$permissions`) in production. Public student shares (`/share.html?id=...`) strip authoring prompts, reference solutions, answer maps, and review notes.                                     |
 
 ---
@@ -75,10 +76,11 @@ To enable Gemini AI generation locally, copy `.env.example` to `.env.local`, con
 
 ## Verification, Accessibility & Appwrite Deployment
 
-Run the full verification pipeline:
+Run the full verification pipeline (ESLint with zero warnings, 152 automated unit & route tests, Appwrite bundle parity, client build/CSP parity, and HTML source checks):
 
 ```bash
 npm run verify
+npm run test:coverage
 ```
 
 Browser integration, full-library, Teacher Studio, and accessibility suites (`axe-core` across light/dark themes and `320 px`–`1440 px` viewports):

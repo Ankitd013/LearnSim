@@ -45,10 +45,10 @@
     const drivingForce = p.appliedForce + gravityParallel;
     const maxStaticFriction = p.mu * normalForce;
 
-    let motionState = 'stationary';
-    let frictionForce = 0;
-    let netForce = 0;
-    let acceleration = 0;
+    let motionState;
+    let frictionForce;
+    let netForce;
+    let acceleration;
 
     if (Math.abs(drivingForce) <= maxStaticFriction + 1e-9) {
       motionState = 'stationary';

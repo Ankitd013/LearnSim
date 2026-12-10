@@ -23,7 +23,8 @@ class GenerationService {
   async run(principal, ip, input = {}) {
     authorize(principal, "lesson:generate");
     if (
-      input.gradeLevel != null &&
+      input.gradeLevel !== undefined &&
+      input.gradeLevel !== null &&
       (typeof input.gradeLevel !== "string" || input.gradeLevel.length > 60)
     )
       throw new ServiceError(
@@ -31,7 +32,11 @@ class GenerationService {
         "Student level must be a short text description.",
         400,
       );
-    if (input.conceptId != null && typeof input.conceptId !== "string")
+    if (
+      input.conceptId !== undefined &&
+      input.conceptId !== null &&
+      typeof input.conceptId !== "string"
+    )
       throw new ServiceError(
         "INVALID_MODEL",
         "Select a supported physics model or Auto.",

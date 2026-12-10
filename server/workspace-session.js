@@ -77,16 +77,14 @@ function workspaceSessionMiddleware({
       req.workspace = normalizePrincipal(identity, { environment });
       next();
     } catch (error) {
-      res
-        .status(error.statusCode || error.status || 503)
-        .json({
-          success: false,
-          code: error.code || "SESSION_UNAVAILABLE",
-          error:
-            error.statusCode || error.status
-              ? error.message
-              : "Your session could not be verified. Please sign in again.",
-        });
+      res.status(error.statusCode || error.status || 503).json({
+        success: false,
+        code: error.code || "SESSION_UNAVAILABLE",
+        error:
+          error.statusCode || error.status
+            ? error.message
+            : "Your session could not be verified. Please sign in again.",
+      });
     }
   };
 }

@@ -19,28 +19,31 @@ function createCloudSyncHandlers({
           .json({ success: false, error: "Provide a sync object." });
       }
       if (body.userId && body.userId !== identity.userId) {
-        return res
-          .status(403)
-          .json({
-            success: false,
-            error: "Cloud data must belong to the current account.",
-          });
+        return res.status(403).json({
+          success: false,
+          error: "Cloud data must belong to the current account.",
+        });
       }
       if (
-        (body.progress != null && !Array.isArray(body.progress)) ||
-        (body.preferences != null &&
+        (body.progress !== undefined &&
+          body.progress !== null &&
+          !Array.isArray(body.progress)) ||
+        (body.preferences !== undefined &&
+          body.preferences !== null &&
           (typeof body.preferences !== "object" ||
             Array.isArray(body.preferences)))
       ) {
-        return res
-          .status(400)
-          .json({
-            success: false,
-            error: "Invalid profile progress or preferences.",
-          });
+        return res.status(400).json({
+          success: false,
+          error: "Invalid profile progress or preferences.",
+        });
       }
       for (const field of ["email", "displayName"]) {
-        if (body[field] != null && typeof body[field] !== "string") {
+        if (
+          body[field] !== undefined &&
+          body[field] !== null &&
+          typeof body[field] !== "string"
+        ) {
           return res
             .status(400)
             .json({ success: false, error: "Invalid profile " + field + "." });
@@ -53,12 +56,10 @@ function createCloudSyncHandlers({
       res.setHeader("Cache-Control", "no-store");
       res.status(result.success ? 200 : 502).json(result);
     } catch (error) {
-      res
-        .status(error.status || 503)
-        .json({
-          success: false,
-          error: "Cloud progress could not be synced. Sign in again or retry.",
-        });
+      res.status(error.status || 503).json({
+        success: false,
+        error: "Cloud progress could not be synced. Sign in again or retry.",
+      });
     }
   }
 

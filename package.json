@@ -8,6 +8,8 @@
     "start:local": "node --env-file=.env.local server/index.js",
     "build:css": "node node_modules/tailwindcss/lib/cli.js -i client/tailwind-input.css -o client/vendor/tailwind.css --minify",
     "test": "node --test tests/*.test.cjs",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-exclude=appwrite-functions/*/shared/** tests/*.test.cjs",
+    "lint": "eslint .",
     "test:e2e": "node tests/e2e.cjs",
     "test:ui": "node tests/ui-responsive.cjs",
     "build:function": "node scripts/build-function.cjs",
@@ -16,11 +18,11 @@
     "check:client": "node scripts/build-client.cjs --check",
     "test:teacher-ui": "node tests/teacher-studio.cjs",
     "plan:permissions": "node scripts/update-appwrite-permissions.cjs",
-    "verify": "npm test && npm run check:function && npm run check:client && npm run check:sources",
+    "verify": "npm run lint && npm test && npm run check:function && npm run check:client && npm run check:sources",
     "start:demo": "node scripts/start-demo.cjs",
     "test:guided": "node tests/guided-browser.cjs",
     "check:sources": "node scripts/check-sources.cjs",
-    "format": "prettier --write client/index.html client/style.css client/student-focus.css client/teacher.html client/teacher-studio.css client/js/learning client/js/curriculum-focused.js client/js/product-profile.js client/js/teacher-access.js client/js/teacher-view.js client/js/teacher-preview.js",
+    "format": "prettier --write client/index.html client/style.css client/student-focus.css client/teacher.html client/teacher-studio.css client/js/app.js client/js/teacher-page.js client/js/canvasRenderer.js client/js/canvas client/js/student client/js/teacher client/js/learning client/js/curriculum-focused.js client/js/product-profile.js client/js/teacher-access.js client/js/teacher-view.js client/js/teacher-preview.js server/*.js scripts/*.cjs tests/*.cjs",
     "test:demo-ui": "node tests/demo-browser.cjs",
     "test:library-ui": "node tests/library-browser.cjs"
   },
@@ -41,8 +43,11 @@
     "node-appwrite": "^29.0.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "axe-core": "4.14.1",
     "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "prettier": "3.10.1",
     "puppeteer-core": "^25.11.0",
     "tailwindcss": "^3.4.19"

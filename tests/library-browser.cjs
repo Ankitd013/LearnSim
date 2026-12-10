@@ -7,7 +7,11 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { withBrowserApp, ready } = require("./helpers/browser-env.cjs");
+const {
+  withBrowserApp,
+  ready,
+  injectAxe,
+} = require("./helpers/browser-env.cjs");
 const Curriculum = require("../client/js/curriculum");
 const Models = require("../client/js/model-registry");
 
@@ -126,8 +130,7 @@ async function predict(page, id) {
 }
 async function scan(page, label) {
   await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 180)));
-  if (!(await page.evaluate(() => Boolean(window.axe))))
-    await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+  await injectAxe(page);
   const result = await page.evaluate(async () => {
     const report = await axe.run(document, {
       runOnly: {

@@ -98,12 +98,10 @@ function createAppwriteSessionHandlers({
       const raw = result.sessionCookie || "";
       const prefix = cookieName + "=";
       if (!result.success || !raw.startsWith(prefix) || !result.user?.$id) {
-        return res
-          .status(401)
-          .json({
-            success: false,
-            error: "Sign-in failed. Check your email and password.",
-          });
+        return res.status(401).json({
+          success: false,
+          error: "Sign-in failed. Check your email and password.",
+        });
       }
       res.cookie(
         cookieName,

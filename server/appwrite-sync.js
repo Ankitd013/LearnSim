@@ -112,7 +112,7 @@ async function syncUserProfile(
       status: createRes.status,
       error: "Unable to sync profile. Please retry.",
     };
-  } catch (err) {
+  } catch (_err) {
     return {
       success: false,
       error:
@@ -144,7 +144,7 @@ async function loginUser({ email, password }) {
       success: false,
       error: "Sign-in failed. Check your email and password.",
     };
-  } catch (err) {
+  } catch (_err) {
     return {
       success: false,
       error:

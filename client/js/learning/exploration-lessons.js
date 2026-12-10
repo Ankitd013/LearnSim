@@ -64,7 +64,8 @@
     const guidedSteps = (source.guidedSteps || []).map((step, index) => {
       // Legacy check(ctx) sometimes credited a click or any changed value.
       // Only a completed trial at a full, explicit setup earns this new label.
-      const { check: legacyCheck, ...displayStep } = step;
+      const displayStep = { ...step };
+      delete displayStep.check;
       if (!step.applyParams || !Object.keys(step.applyParams).length)
         return { ...displayStep, evidence: "", evidenceLabel: "Not graded" };
       const result = Setups.applyPatch(

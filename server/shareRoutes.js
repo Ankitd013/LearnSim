@@ -35,12 +35,10 @@ function registerShareRoutes(
         Array.isArray(body) ||
         Object.hasOwn(body, "id")
       )
-        return res
-          .status(400)
-          .json({
-            success: false,
-            error: "Provide a share object without a client-assigned share ID.",
-          });
+        return res.status(400).json({
+          success: false,
+          error: "Provide a share object without a client-assigned share ID.",
+        });
       const out =
         body.kind === "activity"
           ? await lessons.publish(req.workspace, body, req.ip)

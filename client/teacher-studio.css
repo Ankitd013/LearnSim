@@ -1505,16 +1505,33 @@
     animation: none !important;
   }
 }
+@media (prefers-contrast: more) {
+  .studio {
+    --studio-line: #5b695f;
+    --studio-control: #27382f;
+  }
+  .dark .studio {
+    --studio-line: #8da294;
+    --studio-control: #cfe0d5;
+  }
+}
 @media (forced-colors: active) {
   .studio input,
   .studio textarea,
   .studio select,
   .studio-button,
   .studio-preview-card,
-  .studio-exercise {
+  .studio-exercise,
+  .studio-verification {
     border: 1px solid ButtonBorder;
   }
+  .studio-steps > button[aria-current="step"],
+  .studio-segment button[aria-pressed="true"],
+  .studio-model-card[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
   .studio :focus-visible {
-    outline-color: Highlight;
+    outline: 2px solid Highlight;
   }
 }

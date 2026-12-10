@@ -44,7 +44,8 @@
     if (ghost) xValues.push(...ghost.points.map(p => p[chart.x]).filter(Number.isFinite));
     const vals = chart.points.flatMap(p => chart.series.map(s => p[s.key])).filter(Number.isFinite);
     if (ghost) vals.push(...ghost.points.map(p => p[chart.series[0].key]).filter(Number.isFinite));
-    let maxX = Math.max(...xValues, 1e-12), minY = Math.min(0, ...vals), maxY = Math.max(...vals, 1e-12);
+    const maxX = Math.max(...xValues, 1e-12);
+    let minY = Math.min(0, ...vals), maxY = Math.max(...vals, 1e-12);
     if (maxY - minY < 1e-10) maxY = minY + 1;
     const yMargin = (maxY - minY) * 0.08; maxY += yMargin; if (minY < 0) minY -= yMargin;
     const X = v => left + (v / maxX) * pw, Y = v => top + (1 - (v - minY) / (maxY - minY)) * ph;
@@ -76,5 +77,11 @@
     if (marker === undefined && chart.x === 't') marker = currentTime;
     if (Number.isFinite(marker)) { ctx.strokeStyle = pal.text; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X(Math.max(0, Math.min(maxX, marker))), top); ctx.lineTo(X(Math.max(0, Math.min(maxX, marker))), h - bottom); ctx.stroke(); ctx.setLineDash([]); }
   }
-  root.LearnSimChart = { renderChart, chartData };
-})(window);
+  const api = { renderChart, chartData };
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  }
+  if (root) {
+    root.LearnSimChart = api;
+  }
+})(typeof globalThis !== "undefined" ? globalThis : window);

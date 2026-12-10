@@ -43,7 +43,7 @@
     const requestFetch = options.fetch || host.fetch.bind(host);
     const deployment = options.deployment || host.LearnSimDeployment || {};
     const onChange = options.onChange || (() => {});
-    let state = {
+    const state = {
       backendMode: "unavailable",
       user: null,
       principal: null,
@@ -424,7 +424,7 @@
               }
             }
           } catch {
-            /* Local drafts do not require an account. */
+            state.user = null;
           }
         }
       }
@@ -449,8 +449,9 @@
       if (!state.user || !account) return;
       try {
         await account.deleteSession("current");
+        return true;
       } catch {
-        /* A previous session may no longer be active. */
+        return false;
       }
     }
 

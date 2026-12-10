@@ -4,7 +4,11 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { withBrowserApp, ready } = require("./helpers/browser-env.cjs");
+const {
+  withBrowserApp,
+  ready,
+  injectAxe,
+} = require("./helpers/browser-env.cjs");
 
 const PROGRESS_KEY = "learnsim_progress_motion_energy_v2";
 const checks = [];
@@ -148,8 +152,7 @@ async function reflectAndCheck(page, id) {
 async function scan(page, label) {
   // Inspect settled theme colours, rather than a frame inside the 150 ms transition.
   await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 180)));
-  if (!(await page.evaluate(() => Boolean(window.axe))))
-    await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+  await injectAxe(page);
   const result = await page.evaluate(async () => {
     const report = await axe.run(document, {
       runOnly: {
@@ -412,7 +415,7 @@ async function studentJourneys({ page, base }) {
   );
 }
 
-async function responsiveAndAccessible({ page, base, root }) {
+async function responsiveAndAccessible({ page, root }) {
   const output =
     process.env.LEARNSIM_SCREENSHOT_DIR || path.join(root, "docs/screenshots");
   fs.mkdirSync(output, { recursive: true });
@@ -673,7 +676,7 @@ async function legacyTemporalRegression({ page, base }) {
     Number(
       (
         await page.$eval('[data-now-key="temperature"]', (el) => el.textContent)
-      ).replace(/[^\d.\-]/g, ""),
+      ).replace(/[^\d.-]/g, ""),
     );
   close(await current(), parameters.initialTemperature, 0.01);
   await seek(page, 0.5);

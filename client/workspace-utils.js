@@ -14,9 +14,58 @@
     );
 
   const displayValue = (value) =>
-    value != null && typeof value === "object"
+    value !== null && value !== undefined && typeof value === "object"
       ? JSON.stringify(value)
       : String(value ?? "");
+
+  function safeJsonParse(text, fallback = null) {
+    if (typeof text !== "string" || !text.trim()) return fallback;
+    try {
+      return JSON.parse(text);
+    } catch (_error) {
+      return fallback;
+    }
+  }
+
+  function storageFor(storageType = "localStorage") {
+    try {
+      return root[storageType] || null;
+    } catch (_error) {
+      return null;
+    }
+  }
+
+  function readStorageItem(key, fallback = null, storageType = "localStorage") {
+    try {
+      const storage = storageFor(storageType);
+      if (!storage) return fallback;
+      const raw = storage.getItem(key);
+      return raw === null ? fallback : raw;
+    } catch (_error) {
+      return fallback;
+    }
+  }
+
+  function writeStorageItem(key, value, storageType = "localStorage") {
+    try {
+      const storage = storageFor(storageType);
+      if (!storage) return false;
+      if (value === null || value === undefined) storage.removeItem(key);
+      else storage.setItem(key, String(value));
+      return true;
+    } catch (_error) {
+      return false;
+    }
+  }
+
+  function readStorageJson(key, fallback = null, storageType = "localStorage") {
+    const raw = readStorageItem(key, null, storageType);
+    return raw === null ? fallback : safeJsonParse(raw, fallback);
+  }
+
+  function writeStorageJson(key, value, storageType = "localStorage") {
+    return writeStorageItem(key, JSON.stringify(value), storageType);
+  }
 
   function toCsv(columns, rows) {
     const cell = (value) => '"' + displayValue(value).replace(/"/g, '""') + '"';
@@ -46,28 +95,17 @@
   function hasAppwriteSessionHint(projectId = "") {
     if (root.LearnSimAuthRedirect?.userId && root.LearnSimAuthRedirect?.secret)
       return true;
-    try {
-      const storage = root.localStorage;
-      if (!storage) return false;
-      if (storage.getItem(SESSION_HINT_PREFIX + projectId) === "1") return true;
-      const fallback = storage.getItem("cookieFallback");
-      return Boolean(fallback && fallback.includes("a_session_"));
-    } catch {
-      return false;
-    }
+    if (readStorageItem(SESSION_HINT_PREFIX + projectId) === "1") return true;
+    const fallback = readStorageItem("cookieFallback");
+    return Boolean(fallback && fallback.includes("a_session_"));
   }
 
   /** Record or clear the lightweight local Appwrite session hint across reloads. */
   function setAppwriteSessionHint(projectId = "", active = true) {
-    try {
-      const storage = root.localStorage;
-      if (!storage) return;
-      const key = SESSION_HINT_PREFIX + projectId;
-      if (active) storage.setItem(key, "1");
-      else storage.removeItem(key);
-    } catch {
-      /* Storage may be unavailable in private browsing modes. */
-    }
+    return writeStorageItem(
+      SESSION_HINT_PREFIX + projectId,
+      active ? "1" : null,
+    );
   }
 
   /** Lazily load the minified Appwrite Web SDK on demand without delaying initial paint. */
@@ -98,6 +136,11 @@
   const utils = {
     escapeHtml,
     displayValue,
+    safeJsonParse,
+    readStorageItem,
+    writeStorageItem,
+    readStorageJson,
+    writeStorageJson,
     toCsv,
     profileInitials,
     hasAppwriteSessionHint,

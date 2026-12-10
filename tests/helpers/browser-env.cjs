@@ -161,4 +161,10 @@ async function ready(page, url) {
     () => document.getElementById("startupSplash")?.hidden === true,
   );
 }
-module.exports = { withBrowserApp, ready, browserPath };
+async function injectAxe(page) {
+  if (await page.evaluate(() => Boolean(window.axe))) return;
+  await page.evaluate(
+    fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8"),
+  );
+}
+module.exports = { withBrowserApp, ready, browserPath, injectAxe };

@@ -17,7 +17,9 @@
     const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
     document.documentElement.classList.toggle('dark', isDark);
     document.documentElement.classList.toggle('light', !isDark);
-  } catch { /* Browser storage may be unavailable. */ }
+  } catch {
+    document.documentElement.classList.add('light');
+  }
 
   function dismiss() {
     const splash = document.getElementById('startupSplash');

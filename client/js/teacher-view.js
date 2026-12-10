@@ -32,9 +32,9 @@
   }
 
   function valueText(value, spec = {}) {
-    if (spec.type === "boolean" && value != null)
+    if (spec.type === "boolean" && value !== null && value !== undefined)
       return value === true || value === 1 ? "Yes" : "No";
-    return `${number(value)}${value != null && spec.unit ? " " + spec.unit : ""}`;
+    return `${number(value)}${value !== null && value !== undefined && spec.unit ? " " + spec.unit : ""}`;
   }
 
   function getLeaves(rule) {

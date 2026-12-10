@@ -9,6 +9,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const http = require("node:http");
 const puppeteer = require("puppeteer-core");
+const { injectAxe } = require("./helpers/browser-env.cjs");
 const Models = require("../client/js/model-registry");
 const Validator = require("../client/js/assignment-validator");
 const Profile = require("../client/js/product-profile");
@@ -333,8 +334,7 @@ async function scan(page, label, results) {
         requestAnimationFrame(() => requestAnimationFrame(resolve)),
       ),
   );
-  if (!(await page.evaluate(() => Boolean(window.axe))))
-    await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+  await injectAxe(page);
   const report = await page.evaluate(async () => {
     const result = await axe.run(document, {
       runOnly: {

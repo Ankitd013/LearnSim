@@ -7,6 +7,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const esbuild = require("esbuild");
+const cspBuilder = require("./csp-builder.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
 const CLIENT = path.join(ROOT, "client");
@@ -42,8 +43,17 @@ const BUNDLES = {
       "js/curriculum-focused.js",
       "js/teacher-generator.js",
       "js/canvas-extended.js",
+      "js/canvas/helpers.js",
+      "js/canvas/projectile-scene.js",
+      "js/canvas/forces-pendulum-scenes.js",
+      "js/canvas/waves-circuits-scenes.js",
       "js/canvasRenderer.js",
       "js/chartRenderer.js",
+      "js/student/cloud-sync.js",
+      "js/student/library-controls.js",
+      "js/student/learning-panels.js",
+      "js/student/experiment-runner.js",
+      "js/student/canvas-events.js",
       "js/app.js",
     ],
   },
@@ -68,10 +78,16 @@ const BUNDLES = {
       "js/assignment-validator.js",
       "js/teacher-generator.js",
       "js/canvas-extended.js",
+      "js/canvas/helpers.js",
+      "js/canvas/projectile-scene.js",
+      "js/canvas/forces-pendulum-scenes.js",
+      "js/canvas/waves-circuits-scenes.js",
       "js/canvasRenderer.js",
       "js/teacher-view.js",
       "js/teacher-access.js",
       "js/teacher-preview.js",
+      "js/teacher/review-editor.js",
+      "js/teacher/workspace-actions.js",
       "js/teacher-page.js",
     ],
   },
@@ -156,6 +172,17 @@ function syncInlineCss(html, elementId, cssCode) {
   );
 }
 
+const CSP_HTML_PAGES = ["index.html", "teacher.html", "share.html"];
+
+function syncHtmlDocument(fileName, html, outputs) {
+  let next = html;
+  const cssTarget = INLINE_CSS_TARGETS.find((item) => item.html === fileName);
+  if (cssTarget) {
+    next = syncInlineCss(next, cssTarget.elementId, outputs[cssTarget.css]);
+  }
+  return cspBuilder.syncHtmlCsp(next);
+}
+
 async function run({ check = false } = {}) {
   const outputs = await generateOutputs();
   const manifest = Object.fromEntries(
@@ -167,6 +194,27 @@ async function run({ check = false } = {}) {
       ]),
   );
 
+  const scriptHashes = new Set();
+  const styleHashes = new Set();
+  const pageUpdates = [];
+  for (const fileName of CSP_HTML_PAGES) {
+    const htmlPath = path.join(CLIENT, fileName);
+    const currentHtml = fs.readFileSync(htmlPath, "utf8");
+    const synced = syncHtmlDocument(fileName, currentHtml, outputs);
+    synced.scriptHashes.forEach((h) => scriptHashes.add(h));
+    synced.styleHashes.forEach((h) => styleHashes.add(h));
+    pageUpdates.push({
+      fileName,
+      htmlPath,
+      currentHtml,
+      expectedHtml: synced.html,
+    });
+  }
+  manifest.csp = {
+    scriptHashes: [...scriptHashes],
+    styleHashes: [...styleHashes],
+  };
+
   if (check) {
     const manifestPath = path.join(DIST, "manifest.json");
     if (!fs.existsSync(manifestPath))
@@ -174,7 +222,7 @@ async function run({ check = false } = {}) {
         "Missing client/dist/manifest.json. Run npm run build:client.",
       );
     const currentManifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-    for (const [name, code] of Object.entries(outputs)) {
+    for (const [name] of Object.entries(outputs)) {
       const target = path.join(DIST, name);
       if (!fs.existsSync(target))
         throw new Error(
@@ -186,13 +234,10 @@ async function run({ check = false } = {}) {
           `Stale bundle client/dist/${name}. Run npm run build:client.`,
         );
     }
-    for (const item of INLINE_CSS_TARGETS) {
-      const htmlPath = path.join(CLIENT, item.html);
-      const html = fs.readFileSync(htmlPath, "utf8");
-      const expected = syncInlineCss(html, item.elementId, outputs[item.css]);
-      if (sha256(html) !== sha256(expected))
+    for (const page of pageUpdates) {
+      if (sha256(page.currentHtml) !== sha256(page.expectedHtml))
         throw new Error(
-          `Stale inline CSS in client/${item.html}. Run npm run build:client.`,
+          `Stale inline CSS or CSP metadata in client/${page.fileName}. Run npm run build:client.`,
         );
     }
     if (
@@ -212,14 +257,8 @@ async function run({ check = false } = {}) {
   for (const [name, code] of Object.entries(outputs)) {
     fs.writeFileSync(path.join(DIST, name), code, "utf8");
   }
-  for (const item of INLINE_CSS_TARGETS) {
-    const htmlPath = path.join(CLIENT, item.html);
-    const html = fs.readFileSync(htmlPath, "utf8");
-    fs.writeFileSync(
-      htmlPath,
-      syncInlineCss(html, item.elementId, outputs[item.css]),
-      "utf8",
-    );
+  for (const page of pageUpdates) {
+    fs.writeFileSync(page.htmlPath, page.expectedHtml, "utf8");
   }
   fs.writeFileSync(
     path.join(DIST, "manifest.json"),

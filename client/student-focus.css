@@ -248,6 +248,7 @@
   overflow: hidden;
 }
 #sidebarProgressBar {
+  width: 0%;
   height: 100%;
   background: var(--accent-cyan);
 }
@@ -1617,5 +1618,25 @@
   .student-workspace *::after {
     scroll-behavior: auto !important;
     transition: none !important;
+  }
+}
+@media (prefers-contrast: more) {
+  .lesson-control input[type="number"],
+  .library-filters input,
+  .library-filters select,
+  .library-mode-switch,
+  .study-disclosure {
+    border-color: var(--text-primary);
+  }
+}
+@media (forced-colors: active) {
+  .mode-tab.active,
+  .out-tab.active,
+  .library-mode-switch button[aria-pressed="true"],
+  .guided-step.active-step {
+    border: 2px solid Highlight;
+  }
+  #sidebarProgressBar {
+    background: Highlight;
   }
 }

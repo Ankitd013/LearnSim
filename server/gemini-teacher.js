@@ -423,7 +423,8 @@ function assertSchema(value, schema, path = "$", issues = []) {
     issues.push(`${path}: value is not in the allowed set`);
   if (type === "object") {
     if (
-      schema.minProperties != null &&
+      schema.minProperties !== undefined &&
+      schema.minProperties !== null &&
       Object.keys(value).length < schema.minProperties
     )
       issues.push(`${path}: a checked numerical answer is required`);
@@ -438,23 +439,47 @@ function assertSchema(value, schema, path = "$", issues = []) {
         issues.push(`${path}.${key}: unknown field`);
     }
   } else if (type === "array") {
-    if (schema.minItems != null && value.length < schema.minItems)
+    if (
+      schema.minItems !== undefined &&
+      schema.minItems !== null &&
+      value.length < schema.minItems
+    )
       issues.push(`${path}: too few items`);
-    if (schema.maxItems != null && value.length > schema.maxItems)
+    if (
+      schema.maxItems !== undefined &&
+      schema.maxItems !== null &&
+      value.length > schema.maxItems
+    )
       issues.push(`${path}: too many items`);
     if (value.length <= 100)
       value.forEach((item, index) =>
         assertSchema(item, schema.items, `${path}[${index}]`, issues),
       );
   } else if (type === "string") {
-    if (schema.minLength != null && value.trim().length < schema.minLength)
+    if (
+      schema.minLength !== undefined &&
+      schema.minLength !== null &&
+      value.trim().length < schema.minLength
+    )
       issues.push(`${path}: text required`);
-    if (schema.maxLength != null && value.length > schema.maxLength)
+    if (
+      schema.maxLength !== undefined &&
+      schema.maxLength !== null &&
+      value.length > schema.maxLength
+    )
       issues.push(`${path}: text is too long`);
   } else if (type === "number" || type === "integer") {
-    if (schema.minimum != null && value < schema.minimum)
+    if (
+      schema.minimum !== undefined &&
+      schema.minimum !== null &&
+      value < schema.minimum
+    )
       issues.push(`${path}: below supported minimum ${schema.minimum}`);
-    if (schema.maximum != null && value > schema.maximum)
+    if (
+      schema.maximum !== undefined &&
+      schema.maximum !== null &&
+      value > schema.maximum
+    )
       issues.push(`${path}: above supported maximum ${schema.maximum}`);
   }
   return issues;

@@ -531,5 +531,11 @@
     }
     return { handles: [], params: { ...p }, meta: {} };
   }
-  root.LearnSimExtendedCanvas = { render };
-})(window);
+  const api = { render };
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  }
+  if (root) {
+    root.LearnSimExtendedCanvas = api;
+  }
+})(typeof globalThis !== "undefined" ? globalThis : window);

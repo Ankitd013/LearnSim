@@ -197,6 +197,12 @@ html.dark .skip-link:focus {
 .startup-content img {
   margin: 0 auto 14px;
 }
+.startup-title {
+  margin: 8px 0 6px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
 
 /* Clickable Inline Variable Chips (Canvas-First Controls) */
 .param-chip {
@@ -481,13 +487,34 @@ html.dark .btn-primary {
   }
 }
 
+/* High Contrast Preference */
+@media (prefers-contrast: more) {
+  :root {
+    --border-color: #4a5950;
+    --border-strong: #2b3a32;
+    --control-border: #1f3029;
+  }
+  html.dark {
+    --border-color: #8ba393;
+    --border-strong: #c2d4c8;
+    --control-border: #dce8df;
+  }
+}
+
 /* Forced Colors / High Contrast Mode */
 @media (forced-colors: active) {
   .btn-primary,
   .btn-secondary,
   dialog.app-dialog,
-  .sim-panel {
+  .sim-panel,
+  button[aria-pressed="true"],
+  .param-chip {
     border: 1px solid ButtonBorder;
+  }
+  button[aria-pressed="true"],
+  [role="tab"][aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
   }
   :focus-visible {
     outline: 2px solid Highlight;
