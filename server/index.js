@@ -233,6 +233,10 @@ function createApp(options = {}) {
     res.sendFile(path.join(__dirname, "../client/teacher.html"));
   });
 
+  app.use(
+    "/.well-known",
+    express.static(path.join(__dirname, "../client/.well-known")),
+  );
   app.use(express.static(path.join(__dirname, "../client")));
 
   app.use((error, _req, res, _next) => {

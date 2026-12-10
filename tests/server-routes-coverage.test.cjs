@@ -772,3 +772,55 @@ test("Appwrite verify-activity function handles capabilities, anonymous quiz, va
   });
   assert.equal(unknownAct.statusCode, 200);
 });
+
+test("Discovery manifests (ARD, ai-catalog, robots.txt) validate and serve over HTTP", async () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const { createApp } = require("../server/index.js");
+  const clientDir = path.join(__dirname, "../client");
+  const paths = [
+    "ard.json",
+    ".well-known/ard.json",
+    "ai-catalog.json",
+    ".well-known/ai-catalog.json",
+  ];
+  const parsed = paths.map((rel) =>
+    JSON.parse(fs.readFileSync(path.join(clientDir, rel), "utf8")),
+  );
+  const canonical = JSON.stringify(parsed[0]);
+  for (const [idx, doc] of parsed.entries()) {
+    assert.equal(JSON.stringify(doc), canonical, `Manifest mismatch: ${paths[idx]}`);
+  }
+  assert.equal(parsed[0].specVersion, "1.0");
+  assert.equal(typeof parsed[0].host?.displayName, "string");
+  assert.equal(Array.isArray(parsed[0].entries), true);
+  assert.equal(parsed[0].entries.length >= 2, true);
+  for (const entry of parsed[0].entries) {
+    assert.match(entry.identifier, /^urn:air:[a-zA-Z0-9.-]+(?::[a-zA-Z0-9._-]+)+$/);
+    assert.equal(typeof entry.displayName, "string");
+    assert.equal(typeof entry.type, "string");
+    assert.equal(typeof entry.url, "string");
+    assert.equal(
+      entry.representativeQueries.length >= 2 &&
+        entry.representativeQueries.length <= 5,
+      true,
+    );
+  }
+
+  const robots = fs.readFileSync(path.join(clientDir, "robots.txt"), "utf8");
+  assert.doesNotMatch(robots, /<!doctype/i);
+  assert.match(robots, /Agentmap:\s*\/ard\.json/i);
+
+  const app = createApp();
+  const srv = await listen(app);
+  try {
+    for (const rel of [...paths, "robots.txt", "llms.txt"]) {
+      const res = await fetch(`${srv.base}/${rel}`);
+      assert.equal(res.status, 200, `Expected 200 for /${rel}`);
+      const body = await res.text();
+      assert.doesNotMatch(body, /<!doctype html>/i);
+    }
+  } finally {
+    await srv.close();
+  }
+});

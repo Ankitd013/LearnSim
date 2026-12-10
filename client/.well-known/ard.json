@@ -1,4 +1,11 @@
 {
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "LearnSim",
+    "identifier": "did:web:learnsim.clawiz.com",
+    "documentationUrl": "https://learnsim.clawiz.com/llms.txt",
+    "logoUrl": "https://learnsim.clawiz.com/assets/learnsim-mark.svg"
+  },
   "entries": [
     {
       "identifier": "urn:air:learnsim.clawiz.com:physics-labs:catalog",
