@@ -683,6 +683,29 @@ test("Appwrite verify-activity function handles capabilities, anonymous quiz, va
   await handlerNoEnv({ req: { body: "{bad" }, res: badBody });
   assert.equal(badBody.statusCode, 400);
 
+  for (const [action, code] of [
+    ["teacher-login", "AUTH_NOT_CONFIGURED"],
+    ["read-share", "PRIVATE_STORAGE_REQUIRED"],
+  ]) {
+    const result = resCapture();
+    await handlerNoEnv({ req: { body: { action, id: "s1" } }, res: result });
+    assert.equal(result.statusCode, 503);
+    assert.equal(result.body.success, false);
+    assert.equal(result.body.code, code);
+  }
+  const incompleteDemo = fnModule.createHandler({
+    env: { LEARNSIM_DEMO_ENABLED: "true" },
+    makeAdminClients: () => assert.fail("Demo cannot fall back to production"),
+  });
+  const disabled = resCapture();
+  await incompleteDemo({ req: { body: { action: "teacher-login" } }, res: disabled });
+  assert.equal(disabled.statusCode, 403);
+  assert.equal(disabled.body.code, "PRODUCTION_LOGIN_DISABLED");
+  const missingStore = resCapture();
+  await incompleteDemo({ req: { body: { action: "demo-config" } }, res: missingStore });
+  assert.equal(missingStore.statusCode, 503);
+  assert.equal(missingStore.body.code, "DEMO_NOT_CONFIGURED");
+
   const quizOut = resCapture();
   await handlerNoEnv({
     req: {
@@ -819,6 +842,10 @@ test("Discovery manifests (ARD, ai-catalog, robots.txt) validate and serve over 
       assert.equal(res.status, 200, `Expected 200 for /${rel}`);
       const body = await res.text();
       assert.doesNotMatch(body, /<!doctype html>/i);
+      if (paths.includes(rel)) {
+        assert.match(res.headers.get("content-type"), /^application\/json\b/);
+        assert.deepEqual(JSON.parse(body), parsed[0]);
+      }
     }
   } finally {
     await srv.close();

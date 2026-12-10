@@ -527,6 +527,7 @@
     const {
       $,
       state,
+      Utils,
       Validator,
       Review,
       clone,
@@ -581,7 +582,7 @@
       if (requestWorkspace !== state.workspace) return;
       const id = data.shareId || data.id || data.share?.id || data.record?.id;
       const url = data.shareUrl
-        ? new URL(data.shareUrl, location.origin).href
+        ? data.shareUrl
         : id
           ? `${location.origin}/${state.backendMode === "express" ? "share/" + encodeURIComponent(id) : "share.html?id=" + encodeURIComponent(id)}`
           : "";
@@ -590,14 +591,11 @@
           "The server did not return a share link. Check Published activities before trying again.",
         );
       }
-      const safeUrl = new URL(url);
-      if (!["https:", "http:"].includes(safeUrl.protocol)) {
-        throw new Error("The server returned an invalid share link.");
-      }
-      $("teacherShareUrlInput").value = url;
+      const safeUrl = Utils.resolveShareUrl(url, location.origin);
+      $("teacherShareUrlInput").value = safeUrl;
       $("teacherLaunchStudentLink").href = id
         ? `index.html?share=${encodeURIComponent(id)}`
-        : url;
+        : safeUrl;
       $("teacherPublishOutput").hidden = false;
       toast("Student activity published.");
       refreshDashboard(ctx);

@@ -477,6 +477,17 @@ html.dark .btn-primary {
   }
 }
 
+#shareExtraBox summary {
+  min-block-size: 24px;
+  align-content: center;
+  cursor: pointer;
+}
+
+#shareExtraBox summary:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *,

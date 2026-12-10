@@ -59,7 +59,7 @@
         });
       })();
     </script>
-    <link rel="stylesheet" href="dist/student.min.css?v=3.1.4" />
+    <link rel="stylesheet" href="dist/student.min.css?v=40a6a9c6f54f2631" />
   </head>
   <body class="student-workspace">
     <a href="#simHeading" class="skip-link visually-hidden"
@@ -1048,6 +1048,7 @@
               <button
                 id="btnAuthTabSignIn"
                 type="button"
+                aria-pressed="true"
                 class="font-semibold text-[var(--accent-cyan)]"
               >
                 Sign In
@@ -1055,6 +1056,7 @@
               <button
                 id="btnAuthTabRegister"
                 type="button"
+                aria-pressed="false"
                 class="text-[var(--text-muted)]"
               >
                 Create Account
@@ -1101,7 +1103,7 @@
                 />
               </div>
             </div>
-            <p id="authFeedback" class="hidden text-xs font-mono m-0"></p>
+            <p id="authFeedback" role="alert" class="hidden text-xs font-mono m-0"></p>
             <button
               id="btnSubmitAuth"
               type="submit"
@@ -1208,7 +1210,7 @@
     <script
       defer
       fetchpriority="high"
-      src="dist/student.min.js?v=3.1.4"
+      src="dist/student.min.js?v=eae9da96c181fa92"
     ></script>
   </body>
 </html>

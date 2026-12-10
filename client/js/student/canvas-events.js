@@ -50,6 +50,7 @@
     }
 
     canvas.addEventListener("pointerdown", (e) => {
+      if (state.dragState) return;
       const { px, py } = canvasCoords(e);
       const hit = root.LearnSimCanvas.hitTest(px, py);
       if (!hit) return;
@@ -85,6 +86,7 @@
     canvas.addEventListener("pointermove", (e) => {
       const { px, py } = canvasCoords(e);
       if (state.dragState) {
+        if (e.pointerId !== state.dragState.pointerId) return;
         state.pendingDragPoint = { px, py };
         if (!state.dragFrame) {
           state.dragFrame = requestAnimationFrame(() => {
@@ -107,8 +109,8 @@
       }
     });
 
-    function finishDrag() {
-      if (!state.dragState) return;
+    function finishDrag(e) {
+      if (!state.dragState || e.pointerId !== state.dragState.pointerId) return;
       if (state.dragFrame) cancelAnimationFrame(state.dragFrame);
       state.dragFrame = null;
       if (state.pendingDragPoint) {
@@ -127,6 +129,7 @@
 
     canvas.addEventListener("pointerup", finishDrag);
     canvas.addEventListener("pointercancel", finishDrag);
+    canvas.addEventListener("lostpointercapture", finishDrag);
     canvas.addEventListener("pointerleave", () => {
       if (!state.dragState && state.hoveredHandleId) {
         state.hoveredHandleId = null;

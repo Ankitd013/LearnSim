@@ -180,8 +180,14 @@ function syncInlineCss(html, elementId, cssCode) {
 
 const CSP_HTML_PAGES = ["index.html", "teacher.html", "share.html"];
 
-function syncHtmlDocument(fileName, html, outputs) {
-  let next = html;
+function syncHtmlDocument(fileName, html, outputs, manifest) {
+  let next = html.replace(
+    /(\b(?:src|href)="\/?dist\/)([\w.-]+)(?:\?v=[^"]*)?"/g,
+    (ref, prefix, asset) =>
+      Object.hasOwn(manifest, asset)
+        ? `${prefix}${asset}?v=${manifest[asset].sha256.slice(0, 16)}"`
+        : ref,
+  );
   const cssTarget = INLINE_CSS_TARGETS.find((item) => item.html === fileName);
   if (cssTarget) {
     next = syncInlineCss(next, cssTarget.elementId, outputs[cssTarget.css]);
@@ -206,7 +212,7 @@ async function run({ check = false } = {}) {
   for (const fileName of CSP_HTML_PAGES) {
     const htmlPath = path.join(CLIENT, fileName);
     const currentHtml = fs.readFileSync(htmlPath, "utf8");
-    const synced = syncHtmlDocument(fileName, currentHtml, outputs);
+    const synced = syncHtmlDocument(fileName, currentHtml, outputs, manifest);
     synced.scriptHashes.forEach((h) => scriptHashes.add(h));
     synced.styleHashes.forEach((h) => styleHashes.add(h));
     pageUpdates.push({
@@ -243,7 +249,7 @@ async function run({ check = false } = {}) {
     for (const page of pageUpdates) {
       if (sha256(page.currentHtml) !== sha256(page.expectedHtml))
         throw new Error(
-          `Stale inline CSS or CSP metadata in client/${page.fileName}. Run npm run build:client.`,
+          `Stale asset revision, inline CSS or CSP metadata in client/${page.fileName}. Run npm run build:client.`,
         );
     }
     if (

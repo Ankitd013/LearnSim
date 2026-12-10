@@ -9,7 +9,7 @@
     "build:css": "node node_modules/tailwindcss/lib/cli.js -i client/tailwind-input.css -o client/vendor/tailwind.css --minify",
     "test": "node --test tests/*.test.cjs",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-exclude=appwrite-functions/*/shared/** tests/*.test.cjs",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "test:e2e": "node tests/e2e.cjs",
     "test:ui": "node tests/ui-responsive.cjs",
     "build:function": "node scripts/build-function.cjs",

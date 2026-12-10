@@ -27,6 +27,27 @@
     }
   }
 
+  /** Resolve published links against the same origin that issued them. */
+  function resolveShareUrl(value, origin) {
+    if (typeof value !== "string" || !value.trim()) {
+      throw new Error("The server returned an invalid share link.");
+    }
+    try {
+      const url = new URL(value, origin);
+      if (
+        (url.protocol === "https:" || url.protocol === "http:") &&
+        url.origin === origin &&
+        !url.username &&
+        !url.password
+      ) {
+        return url.href;
+      }
+    } catch {
+      // Invalid URL syntax is reported the same way as a mismatched origin.
+    }
+    throw new Error("The server returned an invalid share link.");
+  }
+
   function storageFor(storageType = "localStorage") {
     try {
       return root[storageType] || null;
@@ -137,6 +158,7 @@
     escapeHtml,
     displayValue,
     safeJsonParse,
+    resolveShareUrl,
     readStorageItem,
     writeStorageItem,
     readStorageJson,

@@ -29,7 +29,7 @@ LearnSim separates **pedagogical exploration**, **numerical physics truth**, and
    - **Explore all 12 models** opens the full catalogue (**12** physics models, **42** presets, **60** diagnostic questions, **48** practice tasks) across Mechanics, Electricity, Waves, Optics, Thermodynamics, Fluids, and Orbits, keeping exploration state isolated from guided lesson mastery.
 3. **Deterministic + AI Teacher Studio (`Create → Review → Share`)**
    - Natural-language teacher requests first pass a domain scope audit (`request-audit.js`) so unsupported topics fail transparently before calling a model.
-   - Supported requests invoke Gemini (`antigravity/gemini-3-flash`) to propose a structured JSON activity, allowing at most one schema repair pass.
+   - With an AI provider configured, supported requests invoke Gemini to propose a structured JSON activity, allowing at most one schema repair pass. Teachers can also create a manual lesson for any of the 12 models without an AI provider.
    - `assignment-validator.js` independently executes the reference setup in the physics engine, verifies units, bounds, locked givens, and target metrics, and binds publication to a content-fingerprinted teacher approval.
 
 ---
@@ -45,6 +45,8 @@ LearnSim separates **pedagogical exploration**, **numerical physics truth**, and
 | **Teacher Studio & AI Designer** | Modular studio controllers in `client/js/teacher/` (`review-editor.js`, `workspace-actions.js`) + `teacher-page.js`, `teacher-view.js`, `teacher-access.js`, `teacher-preview.js`, `validation/rules.js`, `assignment-validator.js`, `server/gemini-teacher.js`, `server/generation-service.js`. Includes manual authoring across all 12 models, 9 verified examples, live student preview, AI generation, server validation, private workspace drafts, and student link sharing. |
 | **Dual Backend & Security**      | Express (`server/index.js`, `public-boundary.js`, `workspace-session.js`, `demo-broker.js`, `budget-service.js`, `lesson-service.js`) and Appwrite (`appwrite-functions/verify-activity/src/main.js`). Enforces hash-pinned SHA-256 CSP (via `scripts/csp-builder.cjs` without `'unsafe-inline'`), `X-Frame-Options`, `Permissions-Policy`, COOP/CORP headers, strict origin checks, and rate limiting. |
 | **Storage & Privacy**            | Transactional `FileStateStore` locally and Appwrite `TablesDB` (`learnsim_db/private_runtime`, `rowSecurity: true`, empty client `$permissions`) in production. Public student shares (`/share.html?id=...`) strip authoring prompts, reference solutions, answer maps, and review notes.                                     |
+
+Student evidence is saved in the browser so a reload restores predictions, trials, and completed checks. Express can also restore and merge session progress. Signed-in Appwrite accounts can upload a progress copy using **Sync now**. An unlisted share link opens an activity or snapshot without requiring a student account.
 
 ---
 
@@ -76,9 +78,11 @@ To enable Gemini AI generation locally, copy `.env.example` to `.env.local`, con
 
 ## Verification, Accessibility & Appwrite Deployment
 
-Run the full verification pipeline (ESLint with zero warnings, 156 automated unit & route tests with >90% line coverage, Appwrite bundle parity, client build/CSP parity, and HTML source checks):
+Run the verification pipeline for zero-warning ESLint, unit and route tests, Appwrite bundle parity, client asset/CSP parity, and HTML source checks. The coverage command reports current line, branch, and function coverage.
 
 ```bash
+npm run build:function
+npm run build:client
 npm run verify
 npm run test:coverage
 ```
@@ -99,14 +103,11 @@ $env:CHROME_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"
 npm run test:guided
 ```
 
-Appwrite bundle build & deployment via Appwrite CLI ([appwrite.config.json](appwrite.config.json)):
+After verification and the browser suites pass, use the Appwrite CLI to deploy the Function and static site. The Function uses the configured private runtime table. [Appwrite project configuration](appwrite.config.json)
 
 ```bash
-npm run build:function
-npm run check:function
-appwrite push table --all --force
-appwrite push function -f verify-activity --force
-appwrite push site -f learnsim-app --force
+appwrite push function --function-id verify-activity --force --activate
+appwrite push site --site-id learnsim-app --force --activate
 ```
 
 See [docs/DEMO_BACKEND.md](docs/DEMO_BACKEND.md), [docs/VALIDATION.md](docs/VALIDATION.md), [docs/TEST_REPORT.md](docs/TEST_REPORT.md), and [docs/ACCEPTANCE_MATRIX.csv](docs/ACCEPTANCE_MATRIX.csv) for detailed operational contracts and test evidence.

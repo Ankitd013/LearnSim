@@ -16,6 +16,11 @@ module.exports = [
   },
   js.configs.recommended,
   {
+    linterOptions: {
+      reportUnusedDisableDirectives: "error",
+    },
+  },
+  {
     files: ["**/*.js", "**/*.cjs"],
     languageOptions: {
       ecmaVersion: 2023,

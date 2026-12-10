@@ -5,9 +5,10 @@
 (function (root) {
   "use strict";
 
-  const { escapeHtml } = root.LearnSimUtils || {
-    escapeHtml: (value) => String(value ?? ""),
-  };
+  const { escapeHtml } =
+    typeof module === "object" && module.exports
+      ? require("../../workspace-utils")
+      : root.LearnSimUtils;
 
   function getControlsHelper() {
     return root.LearnSimStudentControls;

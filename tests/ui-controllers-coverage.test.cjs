@@ -88,7 +88,7 @@ function createMockElement(tagName = "div", id = "") {
         stopPropagation() {},
         ...ev,
       };
-      (listeners.get(type) || []).forEach((fn) => fn(event));
+      return Promise.all((listeners.get(type) || []).map((fn) => fn(event)));
     },
     querySelector: (sel) => el.querySelectorAll(sel)[0] || null,
     querySelectorAll: (sel) => {
@@ -353,6 +353,262 @@ async function withStudentEnv(fn) {
     globalThis.Blob = prevBlob;
   }
 }
+
+test("Canvas drag keeps its original pointer and flushes the last preview if capture is lost", async (t) => {
+  await withStudentEnv(async ({ getEl }) => {
+    const canvas = getEl("simCanvas");
+    const state = { conceptId: "pendulum", params: { angle: 10 }, animTime: 3 };
+    const hit = { id: "bobHandle", paramKeys: ["angle"], cursor: "grab" };
+    const hitTest = t.mock.method(globalThis.LearnSimCanvas, "hitTest", () => hit);
+    const drag = t.mock.method(
+      globalThis.LearnSimCanvas,
+      "applyDrag",
+      (_concept, _hit, x) => ({ angle: x }),
+    );
+    const captured = [];
+    const cancelled = [];
+    canvas.setPointerCapture = (id) => captured.push(id);
+    globalThis.cancelAnimationFrame = (id) => cancelled.push(id);
+    let locked = ["angle"];
+    const ctx = {
+      state,
+      setups: { applyPatch: (_params, params) => ({ ok: true, params }) },
+      currentBounds: () => ({}),
+      getLockedParams: () => locked,
+      showToast: t.mock.fn(),
+      stopAnimation: t.mock.fn(),
+      syncControlsFromState: t.mock.fn(),
+      runSimulation: t.mock.fn(),
+      renderVisuals: t.mock.fn(),
+      updateAccessibleTable: t.mock.fn(),
+      announce: t.mock.fn(),
+    };
+    CanvasEvents.wireCanvasInteractions(ctx);
+    const pointer = (event, pointerId, clientX) =>
+      canvas.dispatch(event, { pointerId, clientX, clientY: 5 });
+
+    await pointer("pointermove", 1, 10);
+    assert.equal(state.hoveredHandleId, hit.id);
+    await pointer("pointerleave", 1, 10);
+    assert.equal(state.hoveredHandleId, null);
+    await pointer("pointerdown", 1, 10);
+    assert.match(ctx.showToast.mock.calls[0].arguments[0], /Locked/);
+    assert.deepEqual(captured, []);
+    locked = [];
+    await pointer("pointerdown", 1, 20);
+    await pointer("pointerdown", 2, 30);
+    await pointer("pointermove", 2, 40);
+    await pointer("pointerup", 2, 40);
+    assert.equal(state.dragState.pointerId, 1);
+    assert.deepEqual(captured, [1]);
+    assert.equal(state.animTime, 0);
+    assert.equal(ctx.stopAnimation.mock.callCount(), 1);
+    assert.equal(drag.mock.callCount(), 1);
+
+    await pointer("pointermove", 1, 55);
+    await pointer("lostpointercapture", 1, 55);
+    await pointer("pointercancel", 1, 55);
+    assert.deepEqual(cancelled, [1]);
+    assert.equal(state.dragState, null);
+    assert.equal(state.params.angle, 55);
+    assert.deepEqual(ctx.runSimulation.mock.calls.at(-1).arguments, [
+      { autoPlay: false, recordRun: false, lightweight: true },
+    ]);
+    assert.equal(ctx.updateAccessibleTable.mock.callCount(), 1);
+    assert.equal(ctx.announce.mock.callCount(), 1);
+    hitTest.mock.restore();
+    drag.mock.restore();
+  });
+});
+
+test("Student account forms read field values on submit and progress reset reports server failures", async () => {
+  await withStudentEnv(async ({ getEl }) => {
+    const emptyProgress = { schemaVersion: 2, lessons: {}, explored: {}, guidedSteps: {}, predictions: {}, quiz: {} };
+    const state = {
+      backendMode: "express",
+      cloudConfig: { projectId: "test" },
+      conceptId: "energy",
+      progress: { quiz: { energy: 4 } },
+    };
+    const toasts = [];
+    const saved = [];
+    const selected = [];
+    const ctx = {
+      state,
+      utils: { ...Utils, writeStorageJson: (key, value) => saved.push([key, value]) },
+      storageKey: "test-progress",
+      curriculum: Curriculum,
+      showToast: (message) => toasts.push(message),
+      selectConcept: (id) => selected.push(id),
+      isVerifiedTeacher: () => false,
+    };
+    const cloud = StudentCloud.createController(ctx);
+    cloud.setupAuthEvents();
+    await getEl("btnAuthTabRegister").click();
+    assert.equal(getEl("authPassword").autocomplete, "new-password");
+    assert.equal(getEl("authNameRow").classList.contains("hidden"), false);
+
+    const requests = [];
+    const user = { $id: "student-9", name: "Ada", email: "ada@example.com" };
+    globalThis.fetch = async (url, opts) => {
+      requests.push([url, JSON.parse(opts.body)]);
+      if (url === "/api/appwrite/connect-account") {
+        return Response.json({ success: true, user });
+      }
+      if (url === "/api/appwrite/login") {
+        return Response.json({ error: "Sign-in failed." }, { status: 401 });
+      }
+      return Response.json({}, { status: 503 });
+    };
+    getEl("authEmail").value = " ada@example.com ";
+    getEl("authPassword").value = "test-password";
+    getEl("authName").value = " Ada ";
+    await getEl("formAuth").dispatch("submit");
+    assert.deepEqual(requests[0], [
+      "/api/appwrite/connect-account",
+      { email: user.email, password: "test-password", name: user.name },
+    ]);
+    assert.deepEqual(state.user, user);
+    assert.equal(requests[1][0], "/api/appwrite/sync-profile");
+    assert.match(toasts.at(-1), /progress is saved on this device/);
+
+    await getEl("btnAuthTabSignIn").click();
+    assert.equal(getEl("authPassword").autocomplete, "current-password");
+    assert.equal(getEl("authNameRow").classList.contains("hidden"), true);
+    await getEl("formAuth").dispatch("submit");
+    assert.equal(requests[2][0], "/api/appwrite/login");
+    assert.equal(getEl("authFeedback").textContent, "Sign-in failed.");
+
+    const prevConfirm = globalThis.requestConfirm;
+    let confirmReset;
+    globalThis.requestConfirm = (_title, _text, action) => { confirmReset = action; };
+    try {
+      await getEl("btnResetAllProgress").click();
+      assert.equal(state.progress.quiz.energy, 4);
+      const originalRequest = globalThis.LearnSimTransport.request;
+      try {
+        globalThis.LearnSimTransport.request = async (url, opts) => {
+          assert.equal(url, "/api/progress/reset");
+          assert.equal(opts.method, "POST");
+          return Response.json({}, { status: 503 });
+        };
+        await confirmReset();
+        assert.deepEqual(saved.at(-1), ["test-progress", emptyProgress]);
+        assert.deepEqual(selected, ["energy"]);
+        assert.deepEqual(state.notebookByConcept.energy, []);
+        assert.equal(toasts.at(-1), "Local progress reset. Server reset could not be confirmed.");
+        globalThis.LearnSimTransport.request = async () => {
+          throw new Error("offline");
+        };
+        await confirmReset();
+        assert.match(toasts.at(-1), /could not be confirmed/);
+        globalThis.LearnSimTransport.request = async () => Response.json({ success: true });
+        await confirmReset();
+        assert.equal(toasts.at(-1), "Progress reset.");
+      } finally {
+        globalThis.LearnSimTransport.request = originalRequest;
+      }
+    } finally {
+      globalThis.requestConfirm = prevConfirm;
+    }
+  });
+});
+
+test("An isolated Express demo does not probe production account services during startup", async () => {
+  await withStudentEnv(async () => {
+    const state = { cloudConfig: {} };
+    const cloud = StudentCloud.createController({ state, utils: Utils });
+    const requested = [];
+    globalThis.fetch = async (url) => {
+      requested.push(url);
+      return Response.json({ enabled: false, demoEnabled: true });
+    };
+    await cloud.initCloudAccount();
+    assert.deepEqual(requested, ["/api/config"]);
+    assert.equal(state.backendMode, "express");
+    assert.equal(state.cloudConfig.demoEnabled, true);
+    assert.equal(state.user, undefined);
+  });
+});
+
+test("Appwrite progress updates the owner row after a create conflict and preserves local progress after a failed save", async () => {
+  await withStudentEnv(async () => {
+    const state = {
+      backendMode: "appwrite-direct",
+      cloudConfig: { endpoint: "https://cloud.invalid/v1", projectId: "test", databaseId: "db" },
+      user: { $id: "ada", email: "ada@example.com" },
+      progress: { schemaVersion: 2, quiz: { energy: 4 } },
+    };
+    const progress = structuredClone(state.progress);
+    const cloud = StudentCloud.createController({ state, utils: Utils });
+    const requests = [];
+    let patchStatus = 200;
+    globalThis.fetch = async (url, options) => {
+      requests.push({ url, ...options, body: JSON.parse(options.body) });
+      return Response.json({}, { status: options.method === "POST" ? 409 : patchStatus });
+    };
+    assert.equal(await cloud.syncProgressToAppwrite(), true);
+    const [post, patch] = requests;
+    assert.equal(post.url, "https://cloud.invalid/v1/tablesdb/db/tables/user_progress/rows");
+    assert.equal(post.method, "POST");
+    assert.equal(post.headers["X-Appwrite-JWT"], "jwt-tok");
+    assert.equal(post.body.rowId, "prog_ada");
+    assert.deepEqual(post.body.permissions, ['read("user:ada")', 'update("user:ada")']);
+    assert.equal(patch.url, post.url + "/prog_ada");
+    assert.equal(patch.method, "PATCH");
+    assert.deepEqual(patch.body, { data: post.body.data });
+    assert.deepEqual(JSON.parse(patch.body.data.progressJson), [progress]);
+    patchStatus = 503;
+    assert.equal(await cloud.syncProgressToAppwrite(), false);
+    assert.deepEqual(state.progress, progress);
+    globalThis.fetch = async () => { throw new Error("offline"); };
+    assert.equal(await cloud.syncProgressToAppwrite(), false);
+    assert.deepEqual(state.progress, progress);
+  });
+});
+
+test("Appwrite shared lessons ignore an older navigation and distinguish missing shares from usable snapshots", async () => {
+  await withStudentEnv(async ({ getEl }) => {
+    const state = {
+      backendMode: "appwrite-direct",
+      cloudConfig: { functionId: "verify-activity" },
+      navigationEpoch: 1,
+      accountClient: {},
+    };
+    const record = { kind: "snapshot", conceptId: "energy", title: "Trial 1", params: { mass: 10 } };
+    let result = { success: true, record };
+    let advanceNavigation = true;
+    state.functionsClient = {
+      async createExecution(id, payload, async) {
+        assert.equal(id, "verify-activity");
+        assert.equal(async, false);
+        assert.deepEqual(JSON.parse(payload), { action: "read-share", id: "trial-1" });
+        if (advanceNavigation) state.navigationEpoch++;
+        return { responseBody: JSON.stringify(result) };
+      },
+    };
+    const toasts = [];
+    const selected = [];
+    const cloud = StudentCloud.createController({
+      state, utils: Utils, engines: Models.ENGINES,
+      showToast: (message) => toasts.push(message),
+      selectConcept: (...params) => selected.push(params),
+    });
+    globalThis.location.search = "?share=trial-1";
+    assert.equal(await cloud.checkSharedActivityParam(), false);
+    assert.equal(state.classroomActivity, undefined);
+    assert.deepEqual(toasts, []);
+    advanceNavigation = false;
+    assert.equal(await cloud.checkSharedActivityParam(), true);
+    assert.deepEqual(state.classroomActivity, record);
+    assert.deepEqual(selected, [["energy", { mass: 10 }]]);
+    assert.equal(state.libraryMode, "explore");
+    assert.equal(getEl("classroomTitleBadge").textContent, "Trial 1");
+    result = { success: false, error: "Expired" };
+    assert.equal(await cloud.checkSharedActivityParam(), false);
+    assert.deepEqual(toasts, ["Could not open that shared lesson."]);
+  });
+});
 
 test("Student UI controllers render, simulate, record evidence, handle canvas events, and wire controls", async () => {
   await withStudentEnv(async ({ getEl, tabA, tabB }) => {

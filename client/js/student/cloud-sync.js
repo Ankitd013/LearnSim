@@ -123,7 +123,7 @@
         if (!res.ok || !data.shareUrl) {
           throw new Error(data.error || "Could not publish share.");
         }
-        return location.origin + data.shareUrl;
+        return utils.resolveShareUrl(data.shareUrl, location.origin);
       }
 
       if (state.backendMode === "appwrite-direct" && !state.functionsClient) {
@@ -149,7 +149,7 @@
       if (!data.success || !data.shareUrl) {
         throw new Error(data.error || "Could not publish this snapshot.");
       }
-      return new URL(data.shareUrl, location.origin).href;
+      return utils.resolveShareUrl(data.shareUrl, location.origin);
     }
 
     function updateAuthUI() {
@@ -347,7 +347,7 @@
         }),
       });
 
-      if (state.backendMode === "express") {
+      if (state.backendMode === "express" && state.cloudConfig.enabled) {
         try {
           const sessionRes = await fetch("/api/appwrite/session?optional=1", {
             credentials: "same-origin",
@@ -387,99 +387,137 @@
       }
     }
 
+    async function submitAccountForm(e) {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const name = document.getElementById("authName").value.trim();
+      const registering = state.authMode === "register";
+      const feedback = document.getElementById("authFeedback");
+      feedback.classList.add("hidden");
+
+      try {
+        if (state.backendMode === "express") {
+          const endpoint = registering
+            ? "/api/appwrite/connect-account"
+            : "/api/appwrite/login";
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({ email, password, name }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.error || "Authentication failed.");
+          }
+          state.user = data.user || { email, name };
+        } else if (
+          state.backendMode === "appwrite-direct" &&
+          (await ensureAppwriteClients())
+        ) {
+          if (registering) {
+            await state.accountClient.create(
+              root.Appwrite.ID.unique(),
+              email,
+              password,
+              name || "Student",
+            );
+          }
+          await state.accountClient.createEmailPasswordSession(email, password);
+          utils?.setAppwriteSessionHint?.(state.cloudConfig.projectId, true);
+          state.user = await state.accountClient.get();
+        } else {
+          throw new Error(
+            "Account services are unavailable. You can keep learning locally.",
+          );
+        }
+
+        root.LearnSimTransport.reset();
+        updateAuthUI();
+        const synced = await syncProgressToAppwrite();
+        ctx.showToast(
+          synced
+            ? "Signed in. Progress synced."
+            : "Signed in. Cloud sync did not complete; your progress is saved on this device.",
+        );
+      } catch (err) {
+        feedback.textContent = err.message;
+        feedback.className = "text-xs font-mono text-[var(--danger)] m-0";
+        feedback.classList.remove("hidden");
+      }
+    }
+
+    async function resetProgress() {
+      state.progress = {
+        schemaVersion: 2,
+        lessons: {},
+        explored: {},
+        guidedSteps: {},
+        predictions: {},
+        quiz: {},
+      };
+      state.notebookByConcept = Object.fromEntries(
+        ctx.curriculum.CONCEPTS.map((c) => [c.id, []]),
+      );
+      utils.writeStorageJson(ctx.storageKey, state.progress);
+      let resetConfirmed = true;
+      if (state.backendMode === "express") {
+        try {
+          const response = await root.LearnSimTransport.request(
+            "/api/progress/reset",
+            { method: "POST" },
+          );
+          resetConfirmed = response.ok;
+        } catch {
+          resetConfirmed = false;
+        }
+      }
+      ctx.selectConcept(state.conceptId);
+      ctx.showToast(
+        resetConfirmed
+          ? "Progress reset."
+          : "Local progress reset. Server reset could not be confirmed.",
+      );
+    }
+
     function setupAuthEvents() {
       const tabIn = document.getElementById("btnAuthTabSignIn");
       const tabReg = document.getElementById("btnAuthTabRegister");
       const nameRow = document.getElementById("authNameRow");
       const submitBtn = document.getElementById("btnSubmitAuth");
       const passInput = document.getElementById("authPassword");
-      const feedback = document.getElementById("authFeedback");
 
-      tabIn?.addEventListener("click", () => {
-        state.authMode = "signin";
-        tabIn.className = "font-semibold text-[var(--accent-cyan)]";
-        tabReg.className = "text-[var(--text-muted)]";
-        nameRow?.classList.add("hidden");
-        if (passInput) passInput.autocomplete = "current-password";
-        if (submitBtn) submitBtn.textContent = "Sign In to Sync";
-      });
+      function setAuthMode(mode) {
+        state.authMode = mode;
+        for (const [button, active] of [
+          [tabIn, mode === "signin"],
+          [tabReg, mode === "register"],
+        ]) {
+          if (!button) continue;
+          button.className = active
+            ? "font-semibold text-[var(--accent-cyan)]"
+            : "text-[var(--text-muted)]";
+          button.setAttribute("aria-pressed", String(active));
+        }
+        const registering = mode === "register";
+        nameRow?.classList.toggle("hidden", !registering);
+        if (passInput)
+          passInput.autocomplete = registering
+            ? "new-password"
+            : "current-password";
+        if (submitBtn)
+          submitBtn.textContent = registering
+            ? "Create Account & Sync"
+            : "Sign In to Sync";
+      }
 
-      tabReg?.addEventListener("click", () => {
-        state.authMode = "register";
-        tabReg.className = "font-semibold text-[var(--accent-cyan)]";
-        tabIn.className = "text-[var(--text-muted)]";
-        nameRow?.classList.remove("hidden");
-        if (passInput) passInput.autocomplete = "new-password";
-        if (submitBtn) submitBtn.textContent = "Create Account & Sync";
-      });
+      tabIn?.addEventListener("click", () => setAuthMode("signin"));
+      tabReg?.addEventListener("click", () => setAuthMode("register"));
 
       document
         .getElementById("formAuth")
-        ?.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const email = document.getElementById("authEmail").value.trim();
-          const password = document.getElementById("authPassword").value;
-          const name = document.getElementById("authName").value.trim();
-          feedback.classList.add("hidden");
-
-          try {
-            if (state.backendMode === "express") {
-              const endpoint =
-                state.authMode === "register"
-                  ? "/api/appwrite/connect-account"
-                  : "/api/appwrite/login";
-              const res = await fetch(endpoint, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "same-origin",
-                body: JSON.stringify({ email, password, name }),
-              });
-              const data = await res.json();
-              if (!res.ok || !data.success) {
-                throw new Error(data.error || "Authentication failed.");
-              }
-              state.user = data.user || { email, name };
-            } else if (
-              state.backendMode === "appwrite-direct" &&
-              (await ensureAppwriteClients())
-            ) {
-              if (state.authMode === "register") {
-                await state.accountClient.create(
-                  root.Appwrite.ID.unique(),
-                  email,
-                  password,
-                  name || "Student",
-                );
-              }
-              await state.accountClient.createEmailPasswordSession(
-                email,
-                password,
-              );
-              utils?.setAppwriteSessionHint?.(
-                state.cloudConfig.projectId,
-                true,
-              );
-              state.user = await state.accountClient.get();
-            } else {
-              throw new Error(
-                "Account services are unavailable. You can keep learning locally.",
-              );
-            }
-
-            root.LearnSimTransport.reset();
-            updateAuthUI();
-            const synced = await syncProgressToAppwrite();
-            ctx.showToast(
-              synced
-                ? "Signed in. Progress synced."
-                : "Signed in. Cloud sync did not complete; your progress is saved on this device.",
-            );
-          } catch (err) {
-            feedback.textContent = err.message;
-            feedback.className = "text-xs font-mono text-[var(--danger)] m-0";
-            feedback.classList.remove("hidden");
-          }
-        });
+        ?.addEventListener("submit", submitAccountForm);
 
       document
         .getElementById("btnSyncNow")
@@ -520,33 +558,7 @@
           root.requestConfirm(
             "Reset Progress?",
             "Clear all completed guided steps, predictions, and quiz scores from this session?",
-            async () => {
-              state.progress = {
-                schemaVersion: 2,
-                lessons: {},
-                explored: {},
-                guidedSteps: {},
-                predictions: {},
-                quiz: {},
-              };
-              state.notebookByConcept = Object.fromEntries(
-                ctx.curriculum.CONCEPTS.map((c) => [c.id, []]),
-              );
-              utils.writeStorageJson(ctx.storageKey, state.progress);
-              if (state.backendMode === "express") {
-                try {
-                  await root.LearnSimTransport.request("/api/progress/reset", {
-                    method: "POST",
-                  });
-                } catch {
-                  ctx.showToast(
-                    "Local progress reset. Cloud reset could not be confirmed.",
-                  );
-                }
-              }
-              ctx.selectConcept(state.conceptId);
-              ctx.showToast("Progress reset.");
-            },
+            resetProgress,
           );
         });
     }
