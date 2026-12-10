@@ -8,24 +8,24 @@
     "sha256": "b289da4e9bcf38a06a75b9efdea4e797cb0a4ef5bde1ff3b63b89e353a3d0f3b"
   },
   "share.min.js": {
-    "bytes": 98924,
-    "sha256": "3696a091093dfd96dbc2dee3bde0ca5eeee8551c7b40ef03ef38c5bb7873479a"
+    "bytes": 99581,
+    "sha256": "69da399bfbbf0fd46d1b24713d636af7572cc4a4df7ce179ff2a547e3089fce6"
   },
   "student.min.css": {
     "bytes": 47188,
     "sha256": "1e924525d97d3e7faed981312fb154c36fcde5c9467125a41a32d031427354f5"
   },
   "student.min.js": {
-    "bytes": 339304,
-    "sha256": "c383e88e6a4a13beedbd55034e05454bcd58f8c987251db73d38376f084bf4aa"
+    "bytes": 342187,
+    "sha256": "1dfd2caefceb4eae6685e4b9ebf9607b8df05c17794d0f6a35250d4e63eab8e9"
   },
   "teacher.min.css": {
     "bytes": 33883,
     "sha256": "5537c047fda9d2ef7f2cab21c29add37fc623042a2c218289f0633d1b2301862"
   },
   "teacher.min.js": {
-    "bytes": 226032,
-    "sha256": "09ca670daf5217f5d9bbec1229328529c95eb1e2f46c28c65963a291f5dc3c8c"
+    "bytes": 226691,
+    "sha256": "0201514e14bda5dc76beae2ddb6d1092b650cbc112ddf2ec9c125facd2d61531"
   },
   "csp": {
     "scriptHashes": [
