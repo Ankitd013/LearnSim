@@ -231,6 +231,11 @@
     return getHiddenParams().includes(key);
   }
 
+  const THEME_ICON_PATHS = {
+    light: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>',
+    dark: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>',
+  };
+
   function applyTheme(theme) {
     const isDark = theme === "dark";
     document.documentElement.classList.toggle("dark", isDark);
@@ -248,10 +253,17 @@
         "aria-label",
         isDark ? "Switch to light theme" : "Switch to dark theme",
       );
-    if (icon)
-      icon.className = isDark
-        ? "ph-bold ph-sun text-sm"
-        : "ph-bold ph-moon text-sm";
+    if (icon) {
+      if (icon.tagName === "svg" || icon.tagName === "SVG") {
+        icon.innerHTML = isDark
+          ? THEME_ICON_PATHS.dark
+          : THEME_ICON_PATHS.light;
+      } else {
+        icon.className = isDark
+          ? "ph-bold ph-sun text-sm"
+          : "ph-bold ph-moon text-sm";
+      }
+    }
     renderVisuals();
   }
   window.applyTheme = applyTheme;
@@ -754,7 +766,7 @@
               : "chip-advanced";
 
         const statusBadge = stats.mastered
-          ? '<span class="text-[10px] font-mono text-[var(--success)] font-bold"><i class="ph-fill ph-check-circle" aria-hidden="true"></i> ' +
+          ? '<span class="inline-flex items-center gap-1 text-[10px] font-mono text-[var(--success)] font-bold"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm4.7 8.7-5 5a1 1 0 0 1-1.4 0l-2-2a1 1 0 0 1 1.4-1.4l1.3 1.29 4.3-4.29a1 1 0 0 1 1.4 1.4Z"/></svg>' +
             (explore ? "Practice complete" : "Practised") +
             "</span>"
           : stats.explored
@@ -2449,6 +2461,9 @@
         return location.origin + data.shareUrl;
       }
 
+      if (state.backendMode === "appwrite-direct" && !state.functionsClient) {
+        await ensureAppwriteClients();
+      }
       if (!state.functionsClient)
         throw new Error(
           "Cloud sharing is unavailable. You can keep exploring and exporting data.",
@@ -2532,6 +2547,26 @@
       ?.setAttribute("aria-expanded", "false");
   }
 
+  async function ensureAppwriteClients() {
+    if (state.accountClient && state.functionsClient) return true;
+    if (
+      !state.cloudConfig.enabled ||
+      !state.cloudConfig.endpoint ||
+      !state.cloudConfig.projectId
+    )
+      return false;
+    const sdk =
+      window.Appwrite || (await window.LearnSimUtils?.ensureAppwriteSdk?.());
+    if (!sdk) return false;
+    const client = new sdk.Client()
+      .setEndpoint(state.cloudConfig.endpoint)
+      .setProject(state.cloudConfig.projectId);
+    state.accountClient = new sdk.Account(client);
+    state.databasesClient = new sdk.Databases(client);
+    state.functionsClient = new sdk.Functions(client);
+    return true;
+  }
+
   async function initCloudAccount() {
     const deployment = window.LearnSimDeployment || {};
     const mode = deployment.mode || "auto";
@@ -2579,12 +2614,7 @@
       state.cloudConfig.endpoint &&
       state.cloudConfig.projectId
     ) {
-      const client = new window.Appwrite.Client()
-        .setEndpoint(state.cloudConfig.endpoint)
-        .setProject(state.cloudConfig.projectId);
-      state.accountClient = new window.Appwrite.Account(client);
-      state.databasesClient = new window.Appwrite.Databases(client);
-      state.functionsClient = new window.Appwrite.Functions(client);
+      await ensureAppwriteClients();
     }
 
     const expressAccountProxy = {
@@ -2646,20 +2676,30 @@
       } catch {
         /* guest fallback */
       }
-    } else if (state.accountClient) {
+    } else if (
+      state.cloudConfig.enabled &&
+      window.LearnSimUtils?.hasAppwriteSessionHint?.(
+        state.cloudConfig.projectId,
+      )
+    ) {
       try {
-        state.user = await Promise.race([
-          state.accountClient.get(),
-          new Promise((_, reject) =>
-            setTimeout(
-              () => reject(new Error("Account lookup timed out.")),
-              3000,
+        if (await ensureAppwriteClients()) {
+          state.user = await Promise.race([
+            state.accountClient.get(),
+            new Promise((_, reject) =>
+              setTimeout(
+                () => reject(new Error("Account lookup timed out.")),
+                3000,
+              ),
             ),
-          ),
-        ]);
-        updateAuthUI();
+          ]);
+          updateAuthUI();
+        }
       } catch {
-        /* guest fallback */
+        window.LearnSimUtils?.setAppwriteSessionHint?.(
+          state.cloudConfig.projectId,
+          false,
+        );
       }
     }
   }
@@ -2757,7 +2797,10 @@
             if (!res.ok || !data.success)
               throw new Error(data.error || "Authentication failed.");
             state.user = data.user || { email, name };
-          } else if (state.accountClient) {
+          } else if (
+            state.backendMode === "appwrite-direct" &&
+            (await ensureAppwriteClients())
+          ) {
             if (state.authMode === "register") {
               await state.accountClient.create(
                 window.Appwrite.ID.unique(),
@@ -2769,6 +2812,10 @@
             await state.accountClient.createEmailPasswordSession(
               email,
               password,
+            );
+            window.LearnSimUtils?.setAppwriteSessionHint?.(
+              state.cloudConfig.projectId,
+              true,
             );
             state.user = await state.accountClient.get();
           } else {
@@ -2815,6 +2862,10 @@
           } else if (state.accountClient) {
             await state.accountClient.deleteSession("current");
           }
+          window.LearnSimUtils?.setAppwriteSessionHint?.(
+            state.cloudConfig.projectId,
+            false,
+          );
         } catch {
           /* ignore */
         }
@@ -2977,6 +3028,7 @@
         });
         if (res.ok) data = await res.json();
       } else if (state.backendMode === "appwrite-direct") {
+        await ensureAppwriteClients();
         if (!state.functionsClient)
           throw new Error("Cloud lesson loading is unavailable.");
         const execution = await state.functionsClient.createExecution(
@@ -3331,7 +3383,6 @@
     await checkSharedActivityParam();
 
     await loadServerProgress();
-    if (window.lucide) window.lucide.createIcons();
     window.LearnSimStartup?.ready();
   }
 

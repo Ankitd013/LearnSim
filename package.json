@@ -12,9 +12,11 @@
     "test:ui": "node tests/ui-responsive.cjs",
     "build:function": "node scripts/build-function.cjs",
     "check:function": "node scripts/build-function.cjs --check",
+    "build:client": "node scripts/build-client.cjs",
+    "check:client": "node scripts/build-client.cjs --check",
     "test:teacher-ui": "node tests/teacher-studio.cjs",
     "plan:permissions": "node scripts/update-appwrite-permissions.cjs",
-    "verify": "npm test && npm run check:function && npm run check:sources",
+    "verify": "npm test && npm run check:function && npm run check:client && npm run check:sources",
     "start:demo": "node scripts/start-demo.cjs",
     "test:guided": "node tests/guided-browser.cjs",
     "check:sources": "node scripts/check-sources.cjs",
@@ -40,6 +42,7 @@
   },
   "devDependencies": {
     "axe-core": "4.14.1",
+    "esbuild": "^0.28.2",
     "prettier": "3.10.1",
     "puppeteer-core": "^25.11.0",
     "tailwindcss": "^3.4.19"

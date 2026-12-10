@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T07:52:54.635Z",
+  "generatedAt": "2026-12-10T08:15:49.047Z",
   "checks": [
     "Truck: preview/Run/Pause/Resume/end/reset, wrong prediction and retry, controlled friction, successful stop, persisted evidence, keyboard controls",
     "Spring: amplitude/energy and mass/period controlled comparisons with preserved baseline, reflection and transfer retry",
@@ -17,7 +17,7 @@
       "batchedEvents": 40,
       "batchedSolves": 1,
       "samples": 24,
-      "p95Ms": 18.600000023841858,
+      "p95Ms": 18.200000017881393,
       "maxLongTaskMs": 0
     },
     {
@@ -25,7 +25,7 @@
       "batchedEvents": 40,
       "batchedSolves": 1,
       "samples": 24,
-      "p95Ms": 18.099999994039536,
+      "p95Ms": 19.099999994039536,
       "maxLongTaskMs": 0
     },
     {
@@ -33,7 +33,7 @@
       "batchedEvents": 40,
       "batchedSolves": 1,
       "samples": 24,
-      "p95Ms": 19,
+      "p95Ms": 18.200000017881393,
       "maxLongTaskMs": 0
     }
   ],

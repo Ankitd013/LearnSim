@@ -1,0 +1,30 @@
+{
+  "appwrite.min.js": {
+    "bytes": 50901,
+    "sha256": "6b1b94db8cf0220e9f34ea7db87598f11abca52659c1452cf6e94ee75d4ac02d"
+  },
+  "share.min.css": {
+    "bytes": 21602,
+    "sha256": "5301bf6e7f83f2d0a5688720066b8e4dc5ee5536d9b48b859bdb1cd5c8e9a626"
+  },
+  "share.min.js": {
+    "bytes": 98246,
+    "sha256": "400bb7f2d7deb922a03bfe52c15c1db5b79049712c2e84b85af7758a9c71b95c"
+  },
+  "student.min.css": {
+    "bytes": 46363,
+    "sha256": "cee8d4efb0cc4ddcdfb4c0bdf9b926c1fc534904f26db84412a805d858a087f6"
+  },
+  "student.min.js": {
+    "bytes": 329922,
+    "sha256": "40fb36090e3daaebc65549ae96cc29e71c670844d8f42a11e92eecbeaadea7db"
+  },
+  "teacher.min.css": {
+    "bytes": 33112,
+    "sha256": "86d36811b238e71754d34621ea2bcf4d354f35363aadddd678fa1872b4eaa79c"
+  },
+  "teacher.min.js": {
+    "bytes": 219112,
+    "sha256": "ee3b107916ef545612d915bb46f0253fe5fc001436b4c03278ec351fb6c3d814"
+  }
+}

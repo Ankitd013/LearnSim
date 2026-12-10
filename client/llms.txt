@@ -1,0 +1,24 @@
+# LearnSim — Interactive Physics Discovery Lab
+
+> LearnSim turns core physics and electronics laws into manipulable browser experiments paired with live causal explanations, guided trials, diagnostic checks, and a verified Teacher Studio.
+
+## Workspaces
+
+- [Student Physics Labs](https://learnsim.clawiz.com/): Start with three focused guided investigations (`Is 45° always best?`, `Stop the truck`, `What changes the period?`) or switch to Explore mode across all 12 interactive physics models.
+- [Verified Teacher Studio](https://learnsim.clawiz.com/teacher.html): Author custom investigations manually or with Gemini, verify parameter bounds and reference solutions deterministically, and publish shareable student links.
+- [Shared Activity Viewer](https://learnsim.clawiz.com/share.html): Inspect shared classroom lessons and saved experiment snapshots without requiring login.
+
+## Supported Physics Models (12)
+
+- Projectile Motion (`projectile`)
+- Forces & Inclined Plane Friction (`forces`)
+- Simple Pendulum & RK4 Conservation (`pendulum`)
+- Series & Parallel DC Circuits (`circuits`)
+- Mechanical & Standing Waves (`waves`)
+- 1D Elastic & Inelastic Collisions (`collisions`)
+- Escape Ramp Kinetic & Thermal Energy (`energy`)
+- Harmonic Spring Oscillator (`springs`)
+- Snell's Law Optics & Total Internal Reflection (`optics`)
+- Calorimetry & Specific Heat Transfer (`thermal`)
+- Archimedes Buoyancy (`buoyancy`)
+- Circular Orbital Mechanics & Escape Speed (`gravitation`)

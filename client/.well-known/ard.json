@@ -1,0 +1,41 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:learnsim.clawiz.com:physics-labs:catalog",
+      "displayName": "LearnSim Interactive Physics Discovery Lab",
+      "description": "Browser-based interactive physics and DC circuits laboratory featuring 3 focused guided investigations and 12 deterministic physics models with real-time simulations, predictions, comparisons, and quizzes.",
+      "type": "application/ai-catalog+json",
+      "url": "https://learnsim.clawiz.com/llms.txt",
+      "representativeQueries": [
+        "Run interactive projectile motion, incline energy ramp, or spring oscillator simulations",
+        "Compare controlled experimental trials and energy conservation metrics in browser physics labs",
+        "Explore twelve classical mechanics, circuits, waves, optics, and thermal simulations"
+      ],
+      "tags": ["physics", "simulation", "stem", "education", "interactive-lab"],
+      "capabilities": [
+        "guided-physics-investigations",
+        "twelve-model-physics-explorer",
+        "deterministic-trial-comparison",
+        "accessible-data-export"
+      ]
+    },
+    {
+      "identifier": "urn:air:learnsim.clawiz.com:teacher-studio:catalog",
+      "displayName": "LearnSim Verified Teacher Studio",
+      "description": "Create, validate, approve, and share custom physics investigations backed by deterministic physics checks and optional Gemini drafting.",
+      "type": "application/ai-catalog+json",
+      "url": "https://learnsim.clawiz.com/teacher.html",
+      "representativeQueries": [
+        "Author a verified physics classroom assignment with fixed givens and reference solutions",
+        "Validate physics lesson bounds and target metrics before sharing with students"
+      ],
+      "tags": ["teacher", "authoring", "physics", "verification", "classroom"],
+      "capabilities": [
+        "manual-lesson-authoring",
+        "gemini-lesson-drafting",
+        "deterministic-physics-verification",
+        "shareable-student-assignments"
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@
   const deployment = window.LearnSimDeployment || {};
   const queryId = new URLSearchParams(location.search).get("id");
   const parts = location.pathname.split("/").filter(Boolean);
-  const id = queryId || parts[parts.length - 1];
+  const id = queryId || (parts[0] === "share" && parts[1] ? parts[1] : "");
   const titleEl = document.getElementById("shareTitle");
   const descEl = document.getElementById("shareDescription");
   const badgeEl = document.getElementById("shareTypeBadge");
@@ -26,11 +26,16 @@
       throw new Error(
         "Shared lessons need the configured server. Local experiments remain available.",
       );
+    if (!id)
+      throw new Error("Choose a shared lesson or snapshot link to open.");
     if (useAppwrite) {
-      const client = new window.Appwrite.Client()
+      const sdk =
+        window.Appwrite || (await window.LearnSimUtils?.ensureAppwriteSdk?.());
+      if (!sdk) throw new Error("Cloud viewer failed to initialize.");
+      const client = new sdk.Client()
         .setEndpoint(deployment.endpoint)
         .setProject(deployment.projectId);
-      const functions = new window.Appwrite.Functions(client);
+      const functions = new sdk.Functions(client);
       const execution = await functions.createExecution(
         deployment.functionId,
         JSON.stringify({ action: "read-share", id }),

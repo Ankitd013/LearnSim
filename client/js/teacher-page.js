@@ -1751,7 +1751,6 @@
       keepRemote: restored,
     });
     goStage("create");
-    window.lucide?.createIcons();
     requestAnimationFrame(() => {
       renderCanvas();
       window.LearnSimStartup?.ready();

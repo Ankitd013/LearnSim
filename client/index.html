@@ -10,16 +10,53 @@
     />
     <title>LearnSim — The Physics Notebook</title>
     <link rel="icon" type="image/svg+xml" href="assets/learnsim-mark.svg" />
-    <script src="startup.js"></script>
-    <script src="/backend-config.js?v=3.1.3"></script>
-    <script src="workspace-auth.js"></script>
-    <script src="workspace-transport.js"></script>
-    <script src="workspace-utils.js"></script>
-    <script src="confirm-dialog.js"></script>
-    <link rel="stylesheet" href="vendor/tailwind.css" />
-    <script src="vendor/phosphor/index.js"></script>
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="student-focus.css" />
+    <link rel="ard" href="/ard.json" />
+    <script>
+      (() => {
+        const q = new URLSearchParams(location.search);
+        if (q.get("userId") && q.get("secret")) {
+          window.LearnSimAuthRedirect = {
+            userId: q.get("userId"),
+            secret: q.get("secret"),
+            mode: q.get("mode"),
+          };
+          history.replaceState(
+            {},
+            document.title,
+            location.pathname +
+              (q.get("activity")
+                ? "?activity=" + encodeURIComponent(q.get("activity"))
+                : ""),
+          );
+        }
+        let dismissed = false;
+        try {
+          const saved = localStorage.getItem("learnsim_theme");
+          const prefersDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const isDark = saved ? saved === "dark" : prefersDark;
+          document.documentElement.classList.toggle("dark", isDark);
+          document.documentElement.classList.toggle("light", !isDark);
+        } catch {}
+        window.LearnSimStartup = {
+          ready() {
+            const splash = document.getElementById("startupSplash");
+            if (!splash) return;
+            dismissed = true;
+            splash.hidden = true;
+          },
+        };
+        document.addEventListener("DOMContentLoaded", () => {
+          if (dismissed) return;
+          setTimeout(() => {
+            const label = document.getElementById("startupStatus");
+            if (label && !dismissed) label.textContent = "Almost ready…";
+          }, 2500);
+        });
+      })();
+    </script>
+    <link rel="stylesheet" href="dist/student.min.css?v=3.1.4" />
   </head>
   <body class="student-workspace">
     <a href="#simHeading" class="skip-link visually-hidden"
@@ -47,8 +84,21 @@
       <span class="header-subject">The physics notebook</span>
       <nav class="header-actions" aria-label="Workspace tools">
         <a id="btnOpenActivityBuilder" href="teacher.html" class="teacher-link">
-          <i class="ph-bold ph-chalkboard-teacher" aria-hidden="true"></i
-          ><span>Teacher studio</span>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M2 3h20v12H2z" />
+            <path d="M12 15v6M8 21h8" />
+          </svg>
+          <span>Teacher studio</span>
           <span id="teacherVerifiedBadge" class="hidden">Verified</span>
         </a>
         <button
@@ -58,7 +108,20 @@
           class="icon-button secondary-tool"
           aria-label="Toggle live captions"
         >
-          <i class="ph-bold ph-closed-captioning" aria-hidden="true"></i>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <path d="M10 10a2 2 0 1 0 0 4M17 10a2 2 0 1 0 0 4" />
+          </svg>
         </button>
         <button
           id="btnToggleTheme"
@@ -66,7 +129,20 @@
           aria-label="Switch to dark theme"
           class="icon-button"
         >
-          <i id="themeIcon" class="ph-bold ph-moon" aria-hidden="true"></i>
+          <svg
+            id="themeIcon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
         </button>
         <button
           id="btnOpenProfileDialog"
@@ -162,7 +238,86 @@
           </select>
         </div>
         <nav aria-label="Physics model library">
-          <ul id="conceptLibraryList" class="investigation-list"></ul>
+          <ul id="conceptLibraryList" class="investigation-list">
+            <li>
+              <button
+                type="button"
+                data-concept-id="projectile"
+                aria-current="false"
+                class="w-full text-left p-2.5 rounded-xl border transition border-[var(--border-color)] bg-[var(--bg-primary)]"
+              >
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span
+                    class="text-[10px] font-mono px-1.5 py-0.5 rounded chip-beginner font-semibold"
+                    >Beginner</span
+                  ><span class="text-[10px] font-mono text-[var(--text-muted)]"
+                    >Ready</span
+                  >
+                </div>
+                <div class="font-bold text-xs text-[var(--text-primary)]">
+                  Is 45° always best?
+                </div>
+                <div class="text-[11px] text-[var(--text-muted)] mt-0.5">
+                  Motion and energy · Compare two launches
+                </div>
+                <div class="lesson-prerequisites">
+                  Start with: Distance and velocity · Reading a graph
+                </div>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                data-concept-id="energy"
+                aria-current="true"
+                class="w-full text-left p-2.5 rounded-xl border transition border-[var(--accent-cyan)] bg-[var(--accent-surface)]"
+              >
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span
+                    class="text-[10px] font-mono px-1.5 py-0.5 rounded chip-intermediate font-semibold"
+                    >Intermediate</span
+                  ><span class="text-[10px] font-mono text-[var(--text-muted)]"
+                    >Ready</span
+                  >
+                </div>
+                <div class="font-bold text-xs text-[var(--text-primary)]">
+                  Stop the truck
+                </div>
+                <div class="text-[11px] text-[var(--text-muted)] mt-0.5">
+                  Motion and energy · Where does the motion go?
+                </div>
+                <div class="lesson-prerequisites">
+                  Start with: Kinetic energy · Forces along a slope
+                </div>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                data-concept-id="springs"
+                aria-current="false"
+                class="w-full text-left p-2.5 rounded-xl border transition border-[var(--border-color)] bg-[var(--bg-primary)]"
+              >
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span
+                    class="text-[10px] font-mono px-1.5 py-0.5 rounded chip-intermediate font-semibold"
+                    >Intermediate</span
+                  ><span class="text-[10px] font-mono text-[var(--text-muted)]"
+                    >Ready</span
+                  >
+                </div>
+                <div class="font-bold text-xs text-[var(--text-primary)]">
+                  What changes the period?
+                </div>
+                <div class="text-[11px] text-[var(--text-muted)] mt-0.5">
+                  Motion and energy · Rhythm of oscillation
+                </div>
+                <div class="lesson-prerequisites">
+                  Start with: Period of a repeating motion · Energy conservation
+                </div>
+              </button>
+            </li>
+          </ul>
         </nav>
         <div class="library-footer">
           <p id="sessionModeNotice">
@@ -197,13 +352,17 @@
         <section id="conceptHeader" class="concept-header">
           <div>
             <div class="lesson-meta">
-              <span id="simTopicBadge">Work and energy</span
+              <span id="simTopicBadge">Motion and energy</span
               ><span aria-hidden="true">/</span
               ><span id="simDifficultyBadge">Intermediate</span
               ><span id="simMasteryBadge"></span>
             </div>
-            <h1 id="simHeading" tabindex="-1">Can you stop the truck?</h1>
-            <p id="simOverviewText"></p>
+            <h1 id="simHeading" tabindex="-1">Stop the truck</h1>
+            <p id="simOverviewText">
+              A 10,000 kg truck enters a 100 m escape ramp at 25 m/s. Explore
+              how friction and slope turn its kinetic energy into height and
+              heat.
+            </p>
             <button
               id="btnSwitchModelMode"
               type="button"
@@ -219,8 +378,22 @@
               aria-pressed="false"
               class="btn-secondary"
             >
-              <i class="ph-bold ph-push-pin" aria-hidden="true"></i
-              ><span id="pinBaselineLabel">Keep for comparison</span>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16h14v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"
+                />
+              </svg>
+              <span id="pinBaselineLabel">Keep for comparison</span>
             </button>
             <button
               id="btnShareSnapshot"
@@ -228,7 +401,22 @@
               class="icon-button"
               aria-label="Share this experiment"
             >
-              <i class="ph-bold ph-share-network" aria-hidden="true"></i>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98" />
+              </svg>
             </button>
           </div>
         </section>
@@ -242,16 +430,34 @@
               <div class="simulation-toolbar">
                 <div class="playback-actions">
                   <button id="btnRunSim" type="button" class="btn-primary">
-                    <i
+                    <svg
                       id="runSimIcon"
-                      class="ph-fill ph-play"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
                       aria-hidden="true"
-                    ></i
-                    ><span id="runSimLabel">Run experiment</span>
+                    >
+                      <path d="M6 4l15 8-15 8V4z" />
+                    </svg>
+                    <span id="runSimLabel">Run experiment</span>
                   </button>
                   <button id="btnPauseSim" type="button" class="btn-secondary">
-                    <i class="ph-bold ph-pause" aria-hidden="true"></i
-                    ><span>Pause</span>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="6" y="4" width="4" height="16" />
+                      <rect x="14" y="4" width="4" height="16" />
+                    </svg>
+                    <span>Pause</span>
                   </button>
                   <button
                     id="btnResetSim"
@@ -260,10 +466,20 @@
                     aria-label="Rewind this run to time zero"
                     title="Rewind to time zero; keep this setup"
                   >
-                    <i
-                      class="ph-bold ph-arrow-counter-clockwise"
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
                       aria-hidden="true"
-                    ></i>
+                    >
+                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                      <path d="M3 3v5h5" />
+                    </svg>
                   </button>
                 </div>
                 <div class="playback-status">
@@ -329,7 +545,20 @@
                 <div id="nowReadouts"></div>
               </section>
               <div id="liveCaptionBar" class="live-caption">
-                <i class="ph-bold ph-subtitles" aria-hidden="true"></i>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="2" y="5" width="20" height="14" rx="2" />
+                  <path d="M7 15h4M13 15h4M7 11h2M11 11h6" />
+                </svg>
                 <p id="liveCaptionText"></p>
               </div>
               <section
@@ -570,8 +799,22 @@
                 <div class="section-heading">
                   <h2>What do you notice?</h2>
                   <button id="btnRevealHint" type="button" class="text-button">
-                    <i class="ph-bold ph-lightbulb" aria-hidden="true"></i
-                    ><span id="hintBtnLabel">Get a hint</span>
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"
+                      />
+                    </svg>
+                    <span id="hintBtnLabel">Get a hint</span>
                   </button>
                 </div>
                 <h3 id="explainHeadline"></h3>
@@ -698,7 +941,19 @@
             aria-label="Close progress dialog"
             class="p-1.5 rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-secondary)]"
           >
-            <i class="ph-bold ph-x text-base" aria-hidden="true"></i>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
           </button>
         </form>
       </div>
@@ -891,7 +1146,19 @@
             aria-label="Close share dialog"
             class="p-1.5 rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-secondary)]"
           >
-            <i class="ph-bold ph-x text-base" aria-hidden="true"></i>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
           </button>
         </form>
       </div>
@@ -934,30 +1201,10 @@
       class="hidden pointer-events-none fixed bottom-4 right-4 z-50 max-w-sm px-4 py-2.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-strong)] shadow-lg text-xs font-medium text-[var(--text-primary)]"
     ></div>
 
-    <script src="vendor/appwrite/appwrite-14.0.1.js"></script>
-    <script src="js/physics/projectile.js"></script>
-    <script src="js/physics/forces.js"></script>
-    <script src="js/physics/pendulum.js"></script>
-    <script src="js/physics/circuits.js"></script>
-    <script src="js/physics/waves.js"></script>
-    <script src="js/physics/collisions.js"></script>
-    <script src="js/physics/extended.js"></script>
-    <script src="js/model-registry.js"></script>
-    <script src="js/request-audit.js"></script>
-    <script src="js/assignment-validator.js"></script>
-    <script src="js/curriculum-extended.js"></script>
-    <script src="js/curriculum.js"></script>
-    <script src="js/product-profile.js"></script>
-    <script src="js/learning/experiment-state.js"></script>
-    <script src="js/learning/measurements.js"></script>
-    <script src="js/learning/lesson-evidence.js"></script>
-    <script src="js/learning/setups.js"></script>
-    <script src="js/learning/exploration-lessons.js"></script>
-    <script src="js/curriculum-focused.js"></script>
-    <script src="js/teacher-generator.js"></script>
-    <script src="js/canvas-extended.js"></script>
-    <script src="js/canvasRenderer.js"></script>
-    <script src="js/chartRenderer.js"></script>
-    <script src="js/app.js?v=3.1.3"></script>
+    <script
+      defer
+      fetchpriority="high"
+      src="dist/student.min.js?v=3.1.4"
+    ></script>
   </body>
 </html>

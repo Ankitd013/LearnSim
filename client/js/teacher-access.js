@@ -138,7 +138,66 @@
       );
     }
 
+    async function ensureDirectClients() {
+      if (account && functions) return true;
+      if (state.backendMode !== "appwrite-direct") return false;
+      if (!host.Appwrite && host.LearnSimUtils?.ensureAppwriteSdk) {
+        await host.LearnSimUtils.ensureAppwriteSdk();
+      }
+      if (!host.Appwrite) return false;
+      const client = new host.Appwrite.Client()
+        .setEndpoint(state.cloudConfig.endpoint)
+        .setProject(state.cloudConfig.projectId);
+      account = new host.Appwrite.Account(client);
+      functions = new host.Appwrite.Functions(client);
+      return true;
+    }
+
     async function functionRequest(action, payload = {}) {
+      if (!functions && state.backendMode === "appwrite-direct") {
+        if (
+          !host.Appwrite &&
+          action === "demo-config" &&
+          state.cloudConfig.endpoint &&
+          state.cloudConfig.projectId &&
+          state.cloudConfig.functionId
+        ) {
+          const response = await requestFetch(
+            `${state.cloudConfig.endpoint}/functions/${encodeURIComponent(state.cloudConfig.functionId)}/executions`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Appwrite-Project": state.cloudConfig.projectId,
+              },
+              body: JSON.stringify({
+                body: JSON.stringify({ ...payload, action }),
+                async: false,
+                path: "/",
+                method: "GET",
+              }),
+              signal: timeout(5000),
+            },
+          );
+          const execution = await read(response);
+          let parsed;
+          try {
+            parsed = JSON.parse(execution.responseBody || "{}");
+          } catch {
+            throw new Error(
+              "The cloud function returned an unreadable response.",
+            );
+          }
+          return read({
+            ok:
+              parsed.success !== false &&
+              Number(execution.responseStatusCode || 200) < 400,
+            status: Number(execution.responseStatusCode || 200),
+            json: async () => parsed,
+          });
+        }
+        await ensureDirectClients();
+      }
       if (!functions || !state.cloudConfig.functionId)
         throw new Error(
           "The configured cloud function is unavailable. Manual editing and export still work.",
@@ -257,12 +316,8 @@
           /* No implicit fallback to a different remote backend. */
         }
       }
-      if (state.backendMode === "appwrite-direct" && host.Appwrite) {
-        const client = new host.Appwrite.Client()
-          .setEndpoint(state.cloudConfig.endpoint)
-          .setProject(state.cloudConfig.projectId);
-        account = new host.Appwrite.Account(client);
-        functions = new host.Appwrite.Functions(client);
+      if (state.backendMode === "appwrite-direct") {
+        if (host.Appwrite) await ensureDirectClients();
         try {
           demoToken = host.sessionStorage.getItem(tokenKey);
         } catch {
@@ -342,16 +397,31 @@
               );
               if (response.ok)
                 state.user = (await response.json()).user || null;
-            } else if (account) {
-              state.user = await Promise.race([
-                account.get(),
-                new Promise((_, reject) =>
-                  setTimeout(
-                    () => reject(new Error("Account lookup timed out.")),
-                    3000,
+            } else if (
+              state.backendMode === "appwrite-direct" &&
+              (!host.LearnSimUtils ||
+                host.LearnSimUtils.hasAppwriteSessionHint(
+                  state.cloudConfig.projectId,
+                )) &&
+              (await ensureDirectClients())
+            ) {
+              try {
+                state.user = await Promise.race([
+                  account.get(),
+                  new Promise((_, reject) =>
+                    setTimeout(
+                      () => reject(new Error("Account lookup timed out.")),
+                      3000,
+                    ),
                   ),
-                ),
-              ]);
+                ]);
+              } catch (lookupError) {
+                host.LearnSimUtils?.setAppwriteSessionHint?.(
+                  state.cloudConfig.projectId,
+                  false,
+                );
+                throw lookupError;
+              }
             }
           } catch {
             /* Local drafts do not require an account. */
@@ -394,7 +464,10 @@
         user = (
           await http("/api/appwrite/teacher-login", { username, password })
         ).user;
-      else if (state.backendMode === "appwrite-direct" && account) {
+      else if (
+        state.backendMode === "appwrite-direct" &&
+        (await ensureDirectClients())
+      ) {
         const rawUser = String(username || "").trim();
         const email =
           rawUser.toLowerCase() === "teacher"
@@ -428,6 +501,12 @@
         throw new Error(
           "This account needs a verified email and teacher role to publish lessons.",
         );
+      if (state.backendMode === "appwrite-direct") {
+        host.LearnSimUtils?.setAppwriteSessionHint?.(
+          state.cloudConfig.projectId,
+          true,
+        );
+      }
       state.user = user;
       state.principal = null;
       saveToken(null);
@@ -442,6 +521,10 @@
       else if (state.backendMode === "express")
         await http("/api/appwrite/logout");
       else if (account) await account.deleteSession("current");
+      host.LearnSimUtils?.setAppwriteSessionHint?.(
+        state.cloudConfig.projectId,
+        false,
+      );
       state.user = null;
       state.principal = null;
       state.quota = null;
